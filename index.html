@@ -139,9 +139,18 @@ b,strong{font-weight:700}
 .cat .cc{font-family:var(--mono);font-size:.68rem;opacity:.65}
 .cat.on{background:var(--catacc);box-shadow:4px 4px 0 var(--line),inset 0 0 0 3px var(--wool)}
 .cat.off{background:#cfc6b4;opacity:.6}
-.subhead{font-family:var(--display);font-weight:700;font-size:1.05rem;text-transform:uppercase;letter-spacing:.04em;color:var(--gold);margin:1.1rem 0 .55rem;display:flex;align-items:baseline;gap:.5rem}
-.subhead:first-of-type{margin-top:.2rem}
-.subhead small{font-family:var(--mono);font-size:.7rem;font-weight:400;color:var(--wool);opacity:.75;text-transform:none;letter-spacing:.04em}
+.sechead{display:flex;align-items:center;justify-content:flex-start;gap:.6rem;width:auto;background:none;border:0;padding:0;margin:0 0 .9rem;color:var(--wool);text-align:left;font:inherit;cursor:default;min-width:0}
+.sechead .cnt{font-family:var(--mono);font-size:.75rem;opacity:.8}
+.sechead .picks{font-family:var(--mono);font-size:.72rem;background:var(--gold);color:var(--ink);border:2px solid var(--line);border-radius:999px;padding:.05rem .55rem;white-space:nowrap}
+.sechead .picks.none{background:transparent;color:inherit;border-color:currentColor;opacity:.6}
+.sechead .chev{display:none}
+.sechead.sub{margin:1.1rem 0 .55rem}
+.sechead.sub:first-of-type{margin-top:.2rem}
+.sechead .subname{font-family:var(--display);font-weight:700;font-size:1.05rem;text-transform:uppercase;letter-spacing:.04em;color:var(--gold)}
+.gdesc{margin:-.4rem 0 .9rem;font-size:.92rem;color:var(--wool)}
+.rulehead{color:var(--ink);margin:0 0 .6rem}
+.rulehead .rt{font-family:var(--display);font-weight:700;font-size:1.45rem;text-transform:uppercase;letter-spacing:.02em;line-height:1.1}
+.pickedlist{display:none}
 .check{display:flex;align-items:center;gap:.6rem;font-weight:500}
 .check input{width:1.3rem;height:1.3rem;accent-color:var(--berry)}
 .rules ol{list-style:none;padding:0;margin:0;display:grid;gap:.9rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));counter-reset:r}
@@ -360,6 +369,23 @@ b,strong{font-weight:700}
   .bidbox.dock .btn.acc{flex:1 1 auto}
   .ahead h3{font-size:1.25rem}
   .center.next{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:6}
+  .sechead{cursor:pointer;min-height:48px;margin:0;width:100%}
+  .hero{padding-block:1rem .8rem}
+  .lede{margin-top:1.1rem;font-size:1.02rem}
+  .choices .btn{min-width:3.6rem;flex:1 1 0}
+  .sechead .picks{margin-left:auto}
+  .sechead .chev{display:inline-block;flex:none;width:.65rem;height:.65rem;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(45deg);margin:0 .35rem .25rem .2rem;transition:transform .15s}
+  .sechead[aria-expanded="true"] .chev{transform:rotate(-135deg);margin-bottom:-.25rem}
+  .sechead.sub{margin:0;border-top:2px dashed rgba(248,240,225,.25)}
+  .sechead.sub:first-of-type{margin-top:0}
+  .catgrid.collapsed,.rulesbody.collapsed,.gdesc{display:none}
+  .group{padding:.35rem .9rem;margin-bottom:.8rem}
+  .group .catgrid{margin:.2rem 0 .9rem}
+  .group .ghead{margin:.55rem 0 .3rem}
+  .rulehead{margin:0}
+  .rules{padding-block:.6rem}
+  .pickedlist{display:block;font-size:.88rem;margin:-.2rem 0 .9rem;opacity:.85}
+  .pickedlist b{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;margin-right:.3rem}
   .lotname{font-size:clamp(1.6rem,8vw,2.2rem)}
   .bidnow .big{font-size:2.4rem}
 }
@@ -451,7 +477,7 @@ const validGame=g=>!!(g&&g.screen&&Number.isInteger(g.n)&&g.n>=2&&g.n<=4&&Array.
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function save(){try{const g=S||savedGame;if(g)localStorage.setItem(KEY,JSON.stringify(g));else localStorage.removeItem(KEY)}catch(e){}}
 function load(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
-let setup={n:2,sel:new Set(pickRandom(8,"xmas")),names:DEFAULT_NAMES.slice(),shuffle:false};
+let setup={n:2,sel:new Set(pickRandom(8,"xmas")),names:DEFAULT_NAMES.slice(),shuffle:false,open:new Set()};
 const nm=p=>S.names[p];
 const seats=()=>Array.from({length:S.n},(_,i)=>i);
 const full=p=>S.cat.squads[p].length>=SLOTS;
@@ -816,6 +842,10 @@ function renderSetup(){
   const SUBS=[["food","Food & Drink"],["screen","Telly, Film & Music"],["play","Sport & Games"],["life","Everyday Life"],["fun","Just for Fun"]];
   const catBtn=c=>`<button class="cat ${setup.sel.has(c.id)?"on":"off"}" style="--catacc:${accOf(c.id)}" data-action="togglecat" data-id="${c.id}" aria-pressed="${setup.sel.has(c.id)}"><span class="cn">${esc(c.name)}</span><span class="ct">${esc(c.tag)}</span><span class="cc">${c.items.length} in the pool</span></button>`;
   const mins=Math.max(5,Math.round(n*setup.n*3));
+  const isOpen=k=>setup.open.has(k);
+  const secBtn=(k,label,cs,cls)=>{const picked=cs.filter(c=>setup.sel.has(c.id)).length;return `<button type="button" class="sechead ${cls}" data-action="togglesec" data-k="${k}" aria-expanded="${isOpen(k)}">${label}<span class="cnt">${cs.length}</span><span class="picks ${picked?"":"none"}">${picked} picked</span><span class="chev" aria-hidden="true"></span></button>`};
+  const grid=(k,cs)=>`<div class="catgrid ${isOpen(k)?"":"collapsed"}">${cs.map(catBtn).join("")}</div>`;
+  const pickedNames=CATS.filter(c=>setup.sel.has(c.id)).map(c=>esc(c.name));
   const where=savedGame?(savedGame.screen==="final"?"on the final board":savedGame.screen==="catdone"?`after category ${savedGame.catIndex+1} of ${savedGame.catIds.length}`:`in category ${Math.min(savedGame.catIndex+1,savedGame.catIds.length)} of ${savedGame.catIds.length}`):"";
   return `
   ${savedGame?`<div class="resume lead"><span class="sticker goldbg">Paused</span><span><b>${savedGame.names.map(esc).join("</b> v <b>")}</b>, ${where}.</span><span class="rbtns"><button class="btn frost" data-action="resume">Carry on</button></span></div>`:""}
@@ -823,17 +853,18 @@ function renderSetup(){
     <div class="stickers"><span class="sticker">2 to 4 players</span><span class="sticker redbg">Christmas Edition</span><span class="sticker greenbg">${CATS.length} categories</span></div>
     <h1 class="title"><span class="t1">Big</span><span class="t2">Bid</span><span class="t3">Off</span></h1>
     <div class="fairisle" aria-hidden="true"></div>
-    <p class="lede">The auction draft for the things that matter at Christmas. Films. Stocking fillers. The panto. Every category, everyone gets the <b>same ${POT} quid</b>. Outbid each other for five picks each, then the Nation's Verdict and Santa decide who actually won. Need a break from the tinsel? There are ${wild.length} wildcard categories too.</p>
+    <p class="lede">The auction draft for the things that matter at Christmas.<span class="wide"> Films. Stocking fillers. The panto.</span> Every category, everyone gets the <b>same ${POT} quid</b>. Outbid each other for five picks each, then the Nation's Verdict and Santa decide who actually won.<span class="wide"> Need a break from the tinsel? There are ${wild.length} wildcard categories too.</span></p>
     <div class="herotools">${muteBtn("ghost")}</div>
   </header>
   <div class="setup">
     <section class="panel" style="--acc:var(--berry)">
       <h2>How many players?</h2>
-      <div class="choices">${[2,3,4].map(k=>`<button class="btn ${setup.n===k?"on":""}" data-action="players" data-v="${k}" aria-pressed="${setup.n===k}">${k} players</button>`).join("")}</div>
+      <div class="choices">${[2,3,4].map(k=>`<button class="btn ${setup.n===k?"on":""}" data-action="players" data-v="${k}" aria-pressed="${setup.n===k}">${k}<span class="wide"> players</span></button>`).join("")}</div>
       <h2>Who's bidding?</h2>
       <div class="names">${Array.from({length:setup.n},(_,i)=>`<label class="field ${PCOL[i]}"><span>Player ${i+1}</span><input id="p${i+1}name" data-name="${i}" maxlength="18" autocomplete="off" placeholder="${DEFAULT_NAMES[i]}" value="${esc(setup.names[i])}"></label>`).join("")}</div>
       <p class="potnote"><span class="coinbig">${POT}</span><span>quid each, every category. It resets at the start of the next one, so spend it.</span></p>
       <h2>Categories <small>${n} picked, roughly ${mins} minutes</small></h2>
+      <p class="pickedlist"><b>Picked</b>${pickedNames.length?pickedNames.join(", "):"Nothing yet. Use Random or open a section below."}</p>
       <div class="toolrow">
         <button class="btn sm" data-action="rand" data-n="6">Random 6</button>
         <button class="btn sm" data-action="rand" data-n="8">Random 8</button>
@@ -845,17 +876,20 @@ function renderSetup(){
         <label class="check"><input type="checkbox" id="shuf" ${setup.shuffle?"checked":""}> Shuffle the order</label>
       </div>
       <div class="group">
-        <div class="ghead"><span class="sticker goldbg flat">Christmas</span><p>${xmas.length} festive categories, from the panto to the party buffet.</p></div>
-        <div class="catgrid">${xmas.map(catBtn).join("")}</div>
+        ${secBtn("xmas",'<span class="sticker goldbg flat">Christmas</span>',xmas,"top")}
+        <p class="gdesc">${xmas.length} festive categories, from the panto to the party buffet.</p>
+        ${grid("xmas",xmas)}
       </div>
       <div class="group">
-        <div class="ghead"><span class="sticker flat">Wildcards</span><p>${wild.length} categories that aren't Christmas, but will still start a row at Christmas.</p></div>
-        ${SUBS.map(([k,label])=>{const cs=wild.filter(c=>c.sub===k);return cs.length?`<h3 class="subhead">${esc(label)} <small>${cs.length}</small></h3><div class="catgrid">${cs.map(catBtn).join("")}</div>`:""}).join("")}
+        <div class="ghead"><span class="sticker flat">Wildcards</span><span class="cnt">${wild.length}</span></div>
+        <p class="gdesc">${wild.length} categories that aren't Christmas, but will still start a row at Christmas.</p>
+        ${SUBS.map(([k,label])=>{const cs=wild.filter(c=>c.sub===k);return cs.length?secBtn(k,`<span class="subname">${esc(label)}</span>`,cs,"sub")+grid(k,cs):""}).join("")}
       </div>
       <div class="center"><button class="btn big red" data-action="start" ${n?"":"disabled"}>Start the auction</button></div>
     </section>
     <section class="panel rules" style="--acc:var(--p2)">
-      <h2>How it works</h2>
+      <button type="button" class="sechead rulehead" data-action="togglesec" data-k="rules" aria-expanded="${isOpen("rules")}"><span class="rt">How it works</span><span class="chev" aria-hidden="true"></span></button>
+      <div class="rulesbody ${isOpen("rules")?"":"collapsed"}">
       <ol>
         <li><b>Same pot for everyone</b>Everyone gets ${POT} quid per category. Nothing carries over.</li>
         <li><b>Take turns nominating</b>Pick anything from the pool and name an opening bid of 1 or more.</li>
@@ -870,6 +904,7 @@ function renderSetup(){
         <div><b>Thrift</b><span>Every quid you have left at the close is worth 1 point. Overpaying has a price.</span></div>
         <div><b>Santa's Verdict</b><span>After the scores, Santa checks every set of five as a combination and gives ${PUNDIT_MIN} to ${PUNDIT_MAX} Nice List points to the best one, with reasons. In this version Santa's busy, so the Elf on the Shelf does the judging.</span></div>
         <div><b>Winning</b><span>Highest total takes the category. Most categories wins the game and the title of Christmas Number One. Level on categories? Total points decides.</span></div>
+      </div>
       </div>
     </section>
   </div>`;
@@ -1072,6 +1107,7 @@ app.addEventListener("click",e=>{
   SFX.warm();
   const a=b.dataset.action;
   if(a==="mute"){SFX.toggle();render()}
+  else if(a==="togglesec"){const k=b.dataset.k;if(!narrow())return;setup.open.has(k)?setup.open.delete(k):setup.open.add(k);SFX.play("toggle");render()}
   else if(a==="players"){setup.n=+b.dataset.v;SFX.play("toggle");render()}
   else if(a==="togglecat"){const id=b.dataset.id;setup.sel.has(id)?setup.sel.delete(id):setup.sel.add(id);SFX.play("toggle");render()}
   else if(a==="selall"){setup.sel=new Set(CATS.map(c=>c.id));SFX.play("toggle");render()}

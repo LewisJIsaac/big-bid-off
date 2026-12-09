@@ -69,6 +69,7 @@ At the end you get the final standings and post-match stats: Biggest Splurge, St
 
 The phone layout is built for passing one phone round:
 
+- On the start screen, the category sections and the rules are folded away so there's less scrolling. Tap a section to open it. The **Picked** line shows what's in your game, and each section shows how many of its categories you've picked.
 - A row of player chips at the top shows everyone's money and slots, with a **Go** badge on whoever's turn it is.
 - The auction sits straight underneath, so you never have to scroll to find it.
 - The bid controls stay docked to the bottom of the screen while you scroll through the pool.
