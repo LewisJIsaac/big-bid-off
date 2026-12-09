@@ -1,29 +1,31 @@
 # Big Bid Off
 
-A two-player auction draft game for Christmas. You both get the same pot of quid, take turns putting things up for auction, and outbid each other until you each have five picks. Then the game reveals whose five were actually best.
+A Christmas auction draft game for 2 to 4 players. Everyone gets the same 20 quid, you take turns putting things up for auction, and you outbid each other until everyone has five picks. Then the game reveals whose five were actually best.
 
 **Play it here: https://lewisjisaac.github.io/big-bid-off/**
 
-No download and no sign-up. It works on a laptop, a tablet or a phone.
+No download and no sign-up. It works on a phone, a tablet or a laptop.
 
-![The Big Bid Off auction screen](screenshots/game.png)
+![A four-player auction on a laptop](screenshots/game.png)
 
 ## What you need
 
-- Two players, or two teams.
-- One screen you can both see. Pass a phone between you, or put it on a laptop or the telly.
-- Around 6 minutes per category.
+- 2, 3 or 4 players. Teams work too.
+- One screen everyone can see. Pass a phone round, or put it on a laptop or the telly.
+- Around 3 minutes per player for each category. A 2-player game of 8 categories takes about 45 minutes.
 
 ## Setting up a game
 
 1. Open the link.
-2. Type in both names, or keep Team Red and Team Green.
-3. Choose the pot per category: 50, 100, 150 or 200 quid. 100 is a good place to start. The pot resets for every category.
+2. Choose **2, 3 or 4 players**.
+3. Type in the names, or keep Team Red, Team Green, Team Gold and Team Frost.
 4. Pick your categories. Tap a card to turn it on or off, or use the quick buttons:
    - **Random 6 / 8 / 12** picks a random mix.
    - **All Christmas** or **All wildcards** picks a whole section.
    - **Shuffle the order** mixes up the running order.
 5. Press **Start the auction**.
+
+The pot is fixed: everyone gets **20 quid per category**, and it resets for the next one.
 
 ![The setup screen](screenshots/setup.png)
 
@@ -32,16 +34,17 @@ No download and no sign-up. It works on a laptop, a tablet or a phone.
 Each category is its own mini auction.
 
 1. **Nominate.** Whoever's go it is picks anything from the pool and names an opening bid of at least 1 quid.
-2. **Raise or pass.** The other player either bids higher or passes. Keep going back and forth.
-3. **Sold.** When someone passes, the last bidder pays what they bid and the item goes in their stocking.
-4. **Swap.** The other player nominates next.
-5. **Five each.** The category closes when you both have five items.
+2. **Round the table.** Bidding goes round the other players in order. On your turn you either raise or pass.
+3. **Pass and you're out.** Once you pass, you're out of that lot. Bidding carries on between whoever's left.
+4. **Sold.** When everyone else has passed, the last bidder pays what they bid and the item goes in their stocking.
+5. **Next nominator.** The turn to nominate moves round the table.
+6. **Five each.** The category closes when everyone has five items.
 
-You always have to keep 1 quid back for every empty slot, so you can't get stuck. The game shows each player the most they can bid.
+You always have to keep 1 quid back for every empty slot, so nobody gets stuck. With 20 quid and five slots, the most you can open with is 16. The game shows each player their limit.
 
 Handy controls:
 
-- **+1, +5, +10 and Max** change the bid quickly. You can also type a number and press Enter.
+- **-1, +1, +2, +5 and Max** change the bid quickly. On a laptop you can also type a number and press Enter.
 - **Undo** takes back the last move if someone tapped the wrong thing.
 - **Sound on / Sound off** turns the gavel, sleigh bells and jingles on or off.
 
@@ -54,26 +57,34 @@ When a category closes, every item is revealed with its score.
 | The Nation's Verdict | Every item has a hidden score out of 100. The icons score high. The forgettable stuff does not. |
 | Form | Each game, every item gets a random swing of up to 15 points either way, so nobody can learn the answers. |
 | The Sixpence | Like the coin in the Christmas pudding, one item in every category secretly hides a sixpence worth +40. |
-| Thrift | Every 5 quid you didn't spend is worth 1 point. Overpaying costs you. |
-| Santa's Verdict | The Elf on the Shelf judges both sets of five as a combination and gives 5 to 30 bonus points to the better set, with reasons. |
+| Thrift | Every quid you didn't spend is worth 1 point. Overpaying costs you. |
+| Santa's Verdict | The Elf on the Shelf judges every set of five as a combination and gives 5 to 30 bonus points to the best one, with reasons. |
 
-The highest total wins the category. Whoever wins the most categories is crowned **Christmas Number One**. If you're level on categories, total points decides it.
+The highest total wins the category. If players tie, they share it. Whoever wins the most categories is crowned **Christmas Number One**. If the top players are level on categories, total points decides it.
 
-At the end you also get post-match stats: Biggest Splurge, Steal of the Day, Sixpence Hunter and the Scrooge Award for whoever left the most money on the table.
+At the end you get the final standings and post-match stats: Biggest Splurge, Steal of the Day, Sixpence Hunter and the Scrooge Award for whoever left the most money on the table.
+
+## Playing on a phone
+
+The phone layout is built for passing one phone round:
+
+- A row of player chips at the top shows everyone's money and slots, with a **Go** badge on whoever's turn it is.
+- The auction sits straight underneath, so you never have to scroll to find it.
+- The bid controls stay docked to the bottom of the screen while you scroll through the pool.
+- Everyone's stockings are listed further down.
+
+<p>
+<img src="screenshots/mobile-pick.png" alt="Nominating an item on a phone" width="300">
+<img src="screenshots/mobile-bid.png" alt="Bidding on a phone" width="300">
+</p>
 
 ## Saving and carrying on
 
 The game saves itself in your browser as you play. If you close the tab, open the link again on the same device and press **Carry on**. Saved games don't move between devices.
 
-## On a phone
-
-The layout stacks for smaller screens, so it's easy to pass one phone back and forth.
-
-<img src="screenshots/mobile.png" alt="Big Bid Off on a phone" width="320">
-
 ## Categories
 
-44 categories, each with 30 or more items.
+44 categories, each with at least 40 items, so even a 4-player game leaves plenty in the pool.
 
 **Christmas (19):** Christmas Films, Christmas Bangers, Stocking Fillers, Christmas Afters, Festive Tipples, Panto, Deck the Halls, Best Present Ever, Christmas Characters, Christmas Party Buffet, Christmas Telly, Christmas Eve, Secret Santa, Overheard at Christmas Dinner, The Decorations Box, New Year's Eve, Snow Day, Christmas Crimes, Christmas Dinner Guests.
 
@@ -92,6 +103,6 @@ Everything lives in one file, `index.html`. There's no build step.
 - To play offline, download `index.html` and open it in any browser.
 - To add or edit a category, search `index.html` for `const CATS=[`. Each category has an `id`, a `group` (`xmas` or `wild`), a `sub` for wildcards (`food`, `screen`, `play`, `life` or `fun`), a `name`, a `tag` line and a list of `items`.
 - List the items from most iconic to least. The order sets the hidden score: the first item scores 100 and the last scores 45.
-- Every category needs at least 10 items, and 30 or more plays best.
+- Give every category at least 40 items, so a 4-player game (20 picks) still has choice at the end.
 
 Push your changes to `main` and GitHub Pages updates the live site within a minute or two.

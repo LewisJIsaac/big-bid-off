@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Big Bid Off: a two-player Christmas auction draft game.">
+<meta name="description" content="Big Bid Off: a Christmas auction draft game for 2 to 4 players.">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}</style>
 <title>Big Bid Off</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Rubik:ital,wght@0,400;0,500;0,700;0,900;1,500&family=Space+Mono:wght@400;700&display=swap">
 <style>
-/* Layout: a knitted Christmas jumper. Fair Isle bands at the collar and hem, a pine-green knit ground under slow snow, cream wool patches stitched on for every panel. Two player rails (Team Red, Team Green) flank the lot. Single committed look, so no second theme. */
+/* Layout: a knitted Christmas jumper. Fair Isle bands at the collar and hem, a pine-green knit ground under slow snow, cream wool patches stitched on for every panel. Desktop: player rails flank the lot. Phone: player chips on top, the lot straight after, bid controls docked to the bottom of the screen. Up to four teams: Red, Green, Gold, Frost. Single committed look, so no second theme. */
 :root{
   --pine:#0e3a2b;
   --pine2:#082119;
@@ -25,6 +25,8 @@
   --line:#13241b;
   --p1:#ff6b6b;
   --p2:#7bd389;
+  --p3:#f6c445;
+  --p4:#8fd0f2;
   --acc:var(--gold);
   --display:'Pixelify Sans','Courier New',ui-monospace,monospace;
   --body:'Rubik',system-ui,-apple-system,'Segoe UI',sans-serif;
@@ -36,6 +38,7 @@ html,body{min-height:100%}
 body{
   margin:0;background-color:var(--pine);background-image:var(--knit,none);color:var(--wool);
   font-family:var(--body);font-size:16px;line-height:1.45;overflow-x:hidden;position:relative;
+  -webkit-text-size-adjust:100%;
 }
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 .collar,.hem{position:relative;z-index:1;height:36px;background-color:var(--berry);background-image:var(--peerie,none);background-repeat:repeat-x;background-position:center top}
@@ -43,7 +46,7 @@ body{
 .hem{border-top:3px solid var(--pine2)}
 .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding-block:1.25rem 4rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-button{font:inherit;cursor:pointer}
+button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 b,strong{font-weight:700}
 .money{font-family:var(--mono);font-variant-numeric:tabular-nums}
 
@@ -75,9 +78,10 @@ b,strong{font-weight:700}
 .sticker.woolbg{background:var(--wool);transform:rotate(3deg)}
 .sticker.flat{transform:none}
 .chip{display:inline-block;font-family:var(--mono);font-size:.78rem;border:2px solid var(--line);border-radius:999px;padding:.15rem .6rem;background:var(--wool);color:var(--ink)}
-.chip.p1{background:var(--p1)} .chip.p2{background:var(--p2)}
+.chip.out{background:transparent;color:var(--ink);border-style:dashed;opacity:.75}
 .who{display:inline-block;padding:0 .35em;border-radius:.3em;color:var(--ink)}
-.who.p1{background:var(--p1)} .who.p2{background:var(--p2)}
+.p1{--pc:var(--p1)} .p2{--pc:var(--p2)} .p3{--pc:var(--p3)} .p4{--pc:var(--p4)}
+.who.p1,.who.p2,.who.p3,.who.p4,.chip.p1,.chip.p2,.chip.p3,.chip.p4{background:var(--pc)}
 .eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
 
 /* ---------- Wool patches ---------- */
@@ -93,7 +97,7 @@ b,strong{font-weight:700}
 /* ---------- Buttons ---------- */
 .btn{
   font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.05em;font-size:1rem;
-  border:3px solid var(--line);background:var(--wool);color:var(--ink);padding:.65rem 1.1rem;border-radius:12px;
+  border:3px solid var(--line);background:var(--wool);color:var(--ink);padding:.65rem 1.1rem;border-radius:12px;min-height:44px;
   box-shadow:5px 5px 0 var(--line);transition:transform .08s,box-shadow .08s;line-height:1.1;
 }
 .btn:hover{transform:translate(-1px,-1px);box-shadow:6px 6px 0 var(--line)}
@@ -105,7 +109,7 @@ b,strong{font-weight:700}
 .btn.frost{background:var(--frost)}
 .btn.gold{background:var(--gold)}
 .btn.big{font-size:1.35rem;padding:.95rem 1.6rem;border-radius:16px;box-shadow:7px 7px 0 var(--line)}
-.btn.sm{font-size:.8rem;padding:.42rem .7rem;box-shadow:3px 3px 0 var(--line)}
+.btn.sm{font-size:.8rem;padding:.42rem .7rem;min-height:36px;box-shadow:3px 3px 0 var(--line)}
 .btn.ghost{background:transparent;color:var(--wool);border-color:var(--wool);box-shadow:4px 4px 0 var(--berry)}
 .btn.ghost:disabled{box-shadow:4px 4px 0 var(--berry)}
 .btn.on{background:var(--ink);color:var(--wool)}
@@ -113,13 +117,14 @@ b,strong{font-weight:700}
 
 /* ---------- Setup ---------- */
 .setup{display:grid;gap:2rem;margin-top:1.2rem}
-.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem}
 .field{display:grid;gap:.35rem}
 .field span{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase}
-.field input{font:700 1.15rem var(--body);border:3px solid var(--line);border-radius:12px;padding:.6rem .8rem;background:#fffaf1;color:var(--ink);color-scheme:light;width:100%;box-shadow:4px 4px 0 var(--pside)}
-.field.p1{--pside:var(--p1)} .field.p2{--pside:var(--p2)}
+.field input{font:700 1.15rem var(--body);border:3px solid var(--line);border-radius:12px;padding:.6rem .8rem;background:#fffaf1;color:var(--ink);color-scheme:light;width:100%;box-shadow:4px 4px 0 var(--pc)}
 .choices{display:flex;gap:.6rem;flex-wrap:wrap}
 .choices .btn{min-width:4.5rem}
+.potnote{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;margin:1.2rem 0 0;padding:.7rem .9rem;border:3px dashed rgba(19,36,27,.35);border-radius:14px;font-weight:500}
+.potnote .coinbig{font-family:var(--display);font-weight:700;font-size:1.5rem;background:var(--gold);border:3px solid var(--line);border-radius:999px;padding:.05rem .7rem;box-shadow:3px 3px 0 var(--line)}
 .toolrow{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem;align-items:center}
 .group{background:var(--pine);background-image:var(--knit,none);border-radius:16px;padding:1rem;border:3px solid var(--line);margin-bottom:1.1rem}
 .group .ghead{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin-bottom:.9rem;color:var(--wool)}
@@ -149,7 +154,7 @@ b,strong{font-weight:700}
 .resume .btn{box-shadow:4px 4px 0 var(--gold)}
 
 /* ---------- Top bar ---------- */
-.top{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.3rem}
+.top{display:flex;align-items:center;justify-content:space-between;gap:.8rem 1rem;flex-wrap:wrap;margin-bottom:1.3rem}
 .top .tools{display:flex;gap:.5rem;align-items:center}
 .brand{font-family:var(--display);font-weight:700;font-size:1.35rem;text-transform:uppercase;color:var(--wool);text-shadow:.07em .07em 0 var(--berry)}
 .crumbs{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center;padding-top:.3rem}
@@ -157,10 +162,10 @@ b,strong{font-weight:700}
 .crumbs span::before{content:"";position:absolute;left:50%;top:-.42rem;width:.36rem;height:.3rem;margin-left:-.18rem;background:var(--gold);border-radius:2px 2px 0 0}
 .crumbs span.done{background:var(--wool)}
 .crumbs span.w0{background:var(--p1);border-color:var(--p1)} .crumbs span.w1{background:var(--p2);border-color:var(--p2)}
+.crumbs span.w2{background:var(--p3);border-color:var(--p3)} .crumbs span.w3{background:var(--p4);border-color:var(--p4)}
 .crumbs span.now{background:var(--gold);border-color:var(--gold);box-shadow:0 0 0 3px var(--pine),0 0 0 5px var(--gold)}
-.running{font-family:var(--mono);font-size:.8rem;display:flex;gap:.5rem;align-items:center}
-.running b{padding:0 .4rem;border-radius:6px;color:var(--ink)}
-.running b.p1{background:var(--p1)} .running b.p2{background:var(--p2)}
+.running{font-family:var(--mono);font-size:.8rem;display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
+.running b{padding:0 .4rem;border-radius:6px;color:var(--ink);background:var(--pc)}
 
 /* ---------- Category banner: a knitted red patch ---------- */
 .catbanner{position:relative;background:var(--berry);color:var(--wool);border:3px solid var(--line);border-radius:20px;padding:1.1rem 1.6rem 3.4rem;margin-bottom:1.7rem;box-shadow:8px 8px 0 var(--acc);display:grid;gap:.2rem;overflow:hidden}
@@ -170,26 +175,41 @@ b,strong{font-weight:700}
 .catbanner .lotmeta{font-family:var(--mono);font-size:.78rem;margin-top:.4rem}
 .catbanner .eyebrow .pill{display:inline-block;background:var(--acc);color:var(--ink);border:2px solid var(--line);border-radius:999px;padding:.1rem .55rem;margin-right:.4rem}
 
+/* ---------- Player strip (phones only) ---------- */
+.strip{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:.45rem;margin:-.5rem 0 1.1rem}
+.pchip{position:relative;background:var(--pc);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:.35rem .45rem .4rem;display:grid;gap:.1rem;min-width:0;box-shadow:3px 3px 0 var(--line)}
+.pchip .pn{font-family:var(--display);font-weight:700;font-size:.76rem;text-transform:uppercase;line-height:1.05;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pchip .pm{font-size:1.15rem;font-weight:700;line-height:1}
+.pchip .pm small{font-family:var(--mono);font-size:.6rem;font-weight:400;margin-left:.15rem;letter-spacing:.06em;text-transform:uppercase}
+.pchip .pp{display:flex;gap:.18rem}
+.pchip .pp i{width:.5rem;height:.5rem;border-radius:50%;border:1.5px solid var(--line);background:#fffaf1}
+.pchip .pp i.on{background:var(--ink)}
+.pchip.active{outline:3px solid var(--wool);outline-offset:2px}
+.pchip .go{position:absolute;top:-.6rem;right:-.3rem;font-family:var(--display);font-weight:700;font-size:.62rem;text-transform:uppercase;background:var(--wool);color:var(--ink);border:2px solid var(--line);border-radius:999px;padding:0 .35rem;transform:rotate(6deg)}
+.pchip.out{opacity:.55}
+
 /* ---------- Stage ---------- */
-.stage{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;align-items:start}
-.auction{grid-column:1/-1;grid-row:2}
-.player.p1{grid-row:1;--acc:var(--p1)} .player.p2{grid-row:1;--acc:var(--p2)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.1rem;align-items:start;grid-template-areas:"auction auction" "stock stock" "l r"}
+.auction{grid-area:auction}
+.stockhead{grid-area:stock;margin:.6rem 0 -.2rem;font-family:var(--display);font-weight:700;font-size:1.1rem;text-transform:uppercase;color:var(--wool)}
+.rail{display:grid;gap:1.3rem;align-content:start;min-width:0}
+.rail.l{grid-area:l} .rail.r{grid-area:r}
 @media(min-width:900px){
-  .stage{grid-template-columns:minmax(0,1fr) minmax(0,2.3fr) minmax(0,1fr)}
-  .auction{grid-column:2;grid-row:1}
-  .player.p1{grid-column:1} .player.p2{grid-column:3}
+  .stage{grid-template-columns:minmax(0,1fr) minmax(0,2.3fr) minmax(0,1fr);grid-template-areas:"l auction r"}
+  .stockhead,.strip{display:none}
 }
-.player{padding:0;overflow:visible}
-.player.active{outline:4px dashed var(--acc);outline-offset:6px}
-.player .go{position:absolute;top:-1rem;right:-.4rem;background:var(--acc);z-index:2;transform:rotate(6deg)}
-.player .ph{background:var(--acc);padding:.6rem .9rem;border-bottom:3px solid var(--line);border-radius:15px 15px 0 0;font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:1.1rem;line-height:1.1;word-break:break-word}
+.player{padding:0;overflow:visible;--acc:var(--pc)}
+.player.active{outline:4px dashed var(--pc);outline-offset:6px}
+.player.out{opacity:.7}
+.player .go{position:absolute;top:-1rem;right:-.4rem;background:var(--pc);z-index:2;transform:rotate(6deg)}
+.player .ph{background:var(--pc);padding:.6rem .9rem;border-bottom:3px solid var(--line);border-radius:15px 15px 0 0;font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:1.1rem;line-height:1.1;word-break:break-word}
 .player .pb{padding:.8rem 1rem 1.1rem;display:grid;gap:.5rem}
 .budget{display:flex;align-items:baseline;gap:.4rem;flex-wrap:wrap}
 .budget .money{font-size:2.2rem;font-weight:700;line-height:1}
 .budget .unit{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase}
 .pips{display:flex;gap:.35rem}
 .pips span{width:1.1rem;height:1.1rem;border:2px solid var(--line);border-radius:50%;background:#fffaf1}
-.pips span.on{background:var(--acc)}
+.pips span.on{background:var(--pc)}
 .maxnote{font-size:.82rem;opacity:.85;margin:0}
 .squad{list-style:none;margin:.2rem 0 0;padding:0;display:grid;gap:.3rem;font-size:.9rem}
 .squad li{display:flex;justify-content:space-between;gap:.5rem;border-top:2px dotted rgba(19,36,27,.35);padding-top:.3rem;align-items:baseline}
@@ -200,44 +220,46 @@ b,strong{font-weight:700}
 /* ---------- Auction panel ---------- */
 .ahead h3,.auction h4{font-family:var(--display);font-weight:700;font-size:1.45rem;text-transform:uppercase;margin:.6rem 0 .3rem;text-wrap:balance;line-height:1.1}
 .auction h4{font-size:1.2rem;margin-top:1rem}
-.pool{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.5rem;max-height:46vh;overflow:auto;padding:.3rem .3rem .5rem;margin:.8rem -0.3rem 0;scrollbar-color:var(--ink) transparent}
-.pool button{font:600 .86rem/1.2 var(--body);text-align:left;border:2px solid var(--line);background:#fffaf1;color:var(--ink);border-radius:10px;padding:.55rem .6rem;box-shadow:3px 3px 0 var(--line);min-width:0;overflow-wrap:anywhere;transition:transform .08s}
+.pool{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.5rem;max-height:46vh;overflow:auto;padding:.3rem .3rem .5rem;margin:.8rem -0.3rem 0;scrollbar-color:var(--ink) transparent;overscroll-behavior:contain}
+.pool button{font:600 .86rem/1.2 var(--body);text-align:left;border:2px solid var(--line);background:#fffaf1;color:var(--ink);border-radius:10px;padding:.55rem .6rem;min-height:44px;box-shadow:3px 3px 0 var(--line);min-width:0;overflow-wrap:anywhere;transition:transform .08s}
 .pool button:hover{transform:translate(-1px,-1px)}
 .pool button.sel{background:var(--acc);box-shadow:3px 3px 0 var(--line),inset 0 0 0 2px var(--wool);transform:rotate(-1.5deg) scale(1.03)}
 .bidbox{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:1rem;padding-top:1rem;border-top:3px solid var(--line)}
-.picked{flex:1 1 100%;font-family:var(--display);font-weight:700;font-size:1.15rem;text-transform:uppercase}
-.picked.none{opacity:.5;font-family:var(--body);font-weight:500;font-size:1rem;font-style:italic;text-transform:none}
+.picked{flex:1 1 100%;font-family:var(--display);font-weight:700;font-size:1.15rem;text-transform:uppercase;line-height:1.1}
+.picked.none{opacity:.55;font-family:var(--body);font-weight:500;font-size:1rem;font-style:italic;text-transform:none}
 .numlab{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase}
-.num{font:700 1.5rem var(--mono);width:5.2ch;border:3px solid var(--line);border-radius:10px;padding:.25rem .4rem;text-align:center;background:#fffaf1;color:var(--ink);color-scheme:light;-moz-appearance:textfield;appearance:textfield}
+.num{font:700 1.5rem var(--mono);width:4.4ch;min-height:44px;border:3px solid var(--line);border-radius:10px;padding:.2rem .3rem;text-align:center;background:#fffaf1;color:var(--ink);color-scheme:light;-moz-appearance:textfield;appearance:textfield}
 .num::-webkit-outer-spin-button,.num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .quick{display:flex;gap:.35rem;flex-wrap:wrap}
-.quick button{font:700 .78rem var(--mono);border:2px solid var(--line);border-radius:999px;background:var(--wool2);color:var(--ink);padding:.3rem .65rem;box-shadow:2px 2px 0 var(--line)}
+.quick button{font:700 .82rem var(--mono);border:2px solid var(--line);border-radius:999px;background:var(--wool2);color:var(--ink);padding:.3rem .7rem;min-height:36px;box-shadow:2px 2px 0 var(--line)}
 .quick button:active{transform:translate(2px,2px);box-shadow:none}
 .err{color:#a3121f;font-weight:700;margin:.6rem 0 0}
 .note{font-weight:500}
 .lotcard{display:grid;gap:.4rem;justify-items:start}
-.lotname{font-family:var(--display);font-weight:700;font-size:clamp(1.8rem,5vw,2.8rem);line-height:1.02;margin:.1rem 0 0;text-transform:uppercase;color:var(--ink);text-wrap:balance;text-shadow:.05em .05em 0 var(--acc)}
-.bidnow{margin-top:1rem;background:var(--pine2);color:var(--wool);border-radius:16px;padding:.8rem 1rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;border:3px solid var(--line);box-shadow:5px 5px 0 var(--acc)}
+.lotname{font-family:var(--display);font-weight:700;font-size:clamp(1.8rem,5vw,2.8rem);line-height:1.02;margin:.1rem 0 0;text-transform:uppercase;color:var(--ink);text-wrap:balance;text-shadow:.05em .05em 0 var(--acc);overflow-wrap:anywhere}
+.bidnow{margin-top:1rem;background:var(--pine2);color:var(--wool);border-radius:16px;padding:.8rem 1rem;display:flex;align-items:center;gap:.4rem 1rem;flex-wrap:wrap;border:3px solid var(--line);box-shadow:5px 5px 0 var(--acc)}
 .bidnow .lbl{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;opacity:.9}
 .bidnow .big{font-size:3rem;font-weight:700;line-height:1;color:var(--gold)}
-.history{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.6rem}
+.history{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.6rem;align-items:center}
 .history .arrow{opacity:.5;font-family:var(--mono)}
+.stillin{font-size:.88rem;margin:0;display:flex;gap:.35rem;flex-wrap:wrap;align-items:center;flex:1 1 100%}
+.dockhead{flex:1 1 100%;font-family:var(--display);font-weight:700;font-size:1.2rem;text-transform:uppercase;margin:0;line-height:1.1;text-wrap:balance}
 
 /* ---------- Sold: a gift tag ---------- */
 .soldwrap{position:fixed;inset:0;display:grid;place-items:center;background:rgba(8,33,25,.78);z-index:50;padding:max(1rem,env(safe-area-inset-top,0px)) max(1rem,env(safe-area-inset-right,0px)) max(1rem,env(safe-area-inset-bottom,0px)) max(1rem,env(safe-area-inset-left,0px))}
 .sold{filter:drop-shadow(7px 7px 0 var(--berry));animation:pop .45s cubic-bezier(.2,1.6,.4,1) both;max-width:100%}
-.giftag{position:relative;background:var(--wool);color:var(--ink);text-align:center;padding:1.4rem 2.2rem 1.5rem 4.2rem;transform:rotate(-6deg);clip-path:polygon(2.6rem 0,100% 0,100% 100%,2.6rem 100%,0 50%);min-width:min(22rem,86vw)}
+.giftag{position:relative;background:var(--wool);color:var(--ink);text-align:center;padding:1.4rem 2.2rem 1.5rem 4.2rem;transform:rotate(-6deg);clip-path:polygon(2.6rem 0,100% 0,100% 100%,2.6rem 100%,0 50%);min-width:min(22rem,86vw);max-width:92vw}
 .giftag::before{content:"";position:absolute;left:1.6rem;top:50%;width:1.1rem;height:1.1rem;margin-top:-.55rem;border-radius:50%;background:var(--pine2);box-shadow:0 0 0 3px var(--gold)}
 .stamp{font-family:var(--display);font-weight:700;font-size:clamp(3.6rem,15vw,7rem);line-height:.9;color:var(--berry);text-transform:uppercase;text-shadow:.05em .05em 0 var(--gold)}
 .sold .to{font-family:var(--display);font-weight:600;font-size:1.35rem;margin-top:.8rem;text-transform:uppercase}
 .sold .item{font-size:1.1rem;margin-top:.3rem;font-weight:500;overflow-wrap:anywhere}
+.sold .tap{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;opacity:.6;margin-top:.6rem}
 @keyframes pop{from{transform:scale(.3) rotate(10deg);opacity:0}to{transform:none;opacity:1}}
 
 /* ---------- Category done / reveal ---------- */
-.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.4rem}
-.squadcard{padding:0;overflow:visible}
-.squadcard.p1{--acc:var(--p1)} .squadcard.p2{--acc:var(--p2)}
-.squadcard .ph{background:var(--acc);padding:.7rem 1rem;border-bottom:3px solid var(--line);font-family:var(--display);font-weight:700;font-size:1.15rem;text-transform:uppercase;border-radius:15px 15px 0 0;display:flex;justify-content:space-between;gap:.5rem;align-items:center;flex-wrap:wrap}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.6rem 1.4rem}
+.squadcard{padding:0;overflow:visible;--acc:var(--pc)}
+.squadcard .ph{background:var(--pc);padding:.7rem 1rem;border-bottom:3px solid var(--line);font-family:var(--display);font-weight:700;font-size:1.15rem;text-transform:uppercase;border-radius:15px 15px 0 0;display:flex;justify-content:space-between;gap:.5rem;align-items:center;flex-wrap:wrap}
 .squadcard .ph .tot{font-family:var(--mono);font-size:1.4rem;background:var(--ink);color:var(--wool);padding:0 .5rem;border-radius:8px}
 .squadcard .wintag{position:absolute;top:-1.1rem;right:-.5rem;background:var(--gold);z-index:2;transform:rotate(5deg)}
 .reveal{list-style:none;margin:0;padding:.6rem 1rem;display:grid;gap:.5rem}
@@ -246,7 +268,7 @@ b,strong{font-weight:700}
 .reveal .sub{grid-column:1;font-family:var(--mono);font-size:.7rem;opacity:.8;display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
 .reveal .price{background:var(--ink);color:var(--wool);padding:0 .35rem;border-radius:5px;font-weight:700}
 .reveal .form.up{color:#17703a;font-weight:700} .reveal .form.down{color:#a3121f;font-weight:700}
-.reveal .score{grid-column:2;grid-row:1/span 2;font-family:var(--mono);font-weight:700;font-size:1.25rem;background:var(--acc);border:2px solid var(--line);border-radius:10px;padding:.1rem .5rem;box-shadow:2px 2px 0 var(--line);min-width:3.2ch;text-align:center}
+.reveal .score{grid-column:2;grid-row:1/span 2;font-family:var(--mono);font-weight:700;font-size:1.25rem;background:var(--pc);border:2px solid var(--line);border-radius:10px;padding:.1rem .5rem;box-shadow:2px 2px 0 var(--line);min-width:3.2ch;text-align:center}
 .reveal li.gold .score{background:var(--silver)}
 .coin{font-family:var(--display);font-weight:700;font-size:.72rem;text-transform:uppercase;background:var(--silver);color:var(--ink);border:2px solid var(--line);border-radius:999px;padding:.02rem .5rem;letter-spacing:.04em}
 .squadcard .foot{padding:.6rem 1rem 1rem;font-family:var(--mono);font-size:.78rem;display:grid;gap:.25rem;animation:rise .45s both;animation-delay:1.1s}
@@ -254,8 +276,8 @@ b,strong{font-weight:700}
 .squadcard .foot .combo{color:#17703a}
 @keyframes rise{from{opacity:0;transform:translateY(10px) rotate(-1deg)}to{opacity:1;transform:none}}
 .revealed .reveal li,.revealed .squadcard .foot,.revealed .gotaway,.revealed .pundit{animation:none}
-.winline{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-top:.4rem;font-family:var(--mono);font-size:.9rem}
-.winline .sc{font-family:var(--display);font-weight:700;font-size:1.7rem}
+.winline{display:flex;gap:.4rem .6rem;align-items:center;flex-wrap:wrap;margin-top:.4rem;font-family:var(--mono);font-size:.9rem}
+.winline .sc{font-family:var(--display);font-weight:700;font-size:1.6rem;margin-right:.4rem}
 .gotaway{margin-top:1.4rem;--acc:var(--silver);display:flex;gap:1rem;align-items:center;flex-wrap:wrap;animation:rise .45s both;animation-delay:1.4s}
 .gotaway .v{font-family:var(--display);font-weight:700;font-size:1.2rem;text-transform:uppercase;line-height:1.15}
 .gotaway .score{font-family:var(--mono);font-weight:700;font-size:1.4rem;background:var(--silver);border:2px solid var(--line);border-radius:10px;padding:.1rem .5rem;box-shadow:2px 2px 0 var(--line)}
@@ -276,32 +298,30 @@ b,strong{font-weight:700}
 
 /* ---------- Final board ---------- */
 .champ{text-align:center;margin-top:1rem;--acc:var(--gold);padding-block:1.8rem}
-.champ .trophy{display:inline-block;font-family:var(--display);font-weight:700;font-size:clamp(2.2rem,9vw,4.6rem);line-height:.95;text-transform:uppercase;transform:rotate(-3deg);padding:.12em .35em;border:.07em solid var(--line);border-radius:.15em;background:var(--gold);box-shadow:.12em .12em 0 var(--line);margin-top:.8rem;overflow-wrap:anywhere;max-width:100%}
-.champ .trophy.p1{background:var(--p1)} .champ .trophy.p2{background:var(--p2)}
+.champ .trophy{display:inline-block;font-family:var(--display);font-weight:700;font-size:clamp(2.2rem,9vw,4.6rem);line-height:.95;text-transform:uppercase;transform:rotate(-3deg);padding:.12em .35em;border:.07em solid var(--line);border-radius:.15em;background:var(--pc,var(--gold));box-shadow:.12em .12em 0 var(--line);margin-top:.8rem;overflow-wrap:anywhere;max-width:100%}
 .champ .no1{display:block;font-family:var(--display);font-weight:700;font-size:1.3rem;text-transform:uppercase;margin-top:1.1rem;color:var(--berry)}
 .champ .sub{margin-top:.6rem;font-weight:500}
 .closing{margin-top:1.4rem;text-align:left;background:var(--pine2);color:var(--wool);border:3px solid var(--line);border-radius:14px;padding:1rem 1.2rem}
 .closing .phead{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
 .closing h3{font-family:var(--display);font-weight:700;font-size:1.45rem;text-transform:uppercase;color:var(--gold);margin:.5rem 0 .4rem;line-height:1.1}
 .closing p{margin:.3rem 0;font-size:1.02rem;max-width:64ch}
-.scoreboard{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1rem;text-align:center;margin-top:1.5rem;--acc:var(--frost)}
-.scoreboard .side{display:grid;gap:.2rem;justify-items:center;min-width:0}
-.scoreboard .nm{font-family:var(--display);font-weight:700;font-size:1.05rem;text-transform:uppercase;overflow-wrap:anywhere}
-.scoreboard .num2{font-family:var(--display);font-weight:700;font-size:clamp(2.8rem,11vw,5.6rem);line-height:1;padding:.1em .35em;border:3px solid var(--line);border-radius:18px;background:var(--pside);box-shadow:5px 5px 0 var(--line)}
-.scoreboard .pts{font-family:var(--mono);font-size:.8rem}
-.scoreboard .side.p1{--pside:var(--p1)} .scoreboard .side.p2{--pside:var(--p2)}
-.scoreboard .vs{font-family:var(--display);font-weight:700;font-size:1.6rem}
-.scoreboard .help{grid-column:1/-1;margin:0;font-weight:500}
+.scoreboard{margin-top:1.5rem;--acc:var(--frost)}
+.standings{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1rem;text-align:center}
+.standings .side{display:grid;gap:.25rem;justify-items:center;min-width:0}
+.standings .rank{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase}
+.standings .nm{font-family:var(--display);font-weight:700;font-size:1.05rem;text-transform:uppercase;overflow-wrap:anywhere}
+.standings .num2{font-family:var(--display);font-weight:700;font-size:clamp(2.4rem,9vw,4.4rem);line-height:1;padding:.1em .35em;border:3px solid var(--line);border-radius:18px;background:var(--pc);box-shadow:5px 5px 0 var(--line)}
+.standings .pts{font-family:var(--mono);font-size:.8rem}
+.scoreboard .help{margin:1rem 0 0;font-weight:500;text-align:center}
 .finalcat{margin-top:1.5rem}
 .finalcat h3{font-family:var(--display);font-weight:700;font-size:1.25rem;text-transform:uppercase;margin:0 0 .8rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
 .finalcat h3 .eyebrow{background:var(--acc);padding:.2rem .6rem;border-radius:999px;border:2px solid var(--line);opacity:1}
-.finalcat h3 .line{font-family:var(--mono);font-size:1rem;display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
+.finalcat h3 .line{font-family:var(--mono);font-size:1rem;display:flex;gap:.35rem;align-items:center;flex-wrap:wrap}
 .finalcat .pq{font-size:.92rem;margin:0 0 .8rem;padding:.6rem .8rem;border-left:4px solid var(--berry);background:#fffaf1;border-radius:0 10px 10px 0}
 .finalcat .pq b{font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:.9rem;display:block;margin-bottom:.15rem}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem}
 .two .col{border:3px solid var(--line);border-radius:14px;overflow:hidden;background:#fffaf1}
-.two .col.p1 .ph{background:var(--p1)} .two .col.p2 .ph{background:var(--p2)}
-.two .ph{padding:.4rem .8rem;border-bottom:3px solid var(--line);font-family:var(--display);font-weight:700;font-size:1rem;text-transform:uppercase;display:flex;justify-content:space-between;gap:.5rem}
+.two .ph{background:var(--pc);padding:.4rem .8rem;border-bottom:3px solid var(--line);font-family:var(--display);font-weight:700;font-size:1rem;text-transform:uppercase;display:flex;justify-content:space-between;gap:.5rem}
 .two ul{list-style:none;margin:0;padding:.5rem .8rem;display:grid;gap:.25rem;font-size:.9rem}
 .two li{display:flex;justify-content:space-between;gap:.5rem;align-items:baseline}
 .two li span{min-width:0;overflow-wrap:anywhere}
@@ -314,14 +334,41 @@ b,strong{font-weight:700}
 .stat .v{font-family:var(--display);font-weight:700;font-size:1.2rem;text-transform:uppercase;line-height:1.15;overflow-wrap:anywhere}
 .stat .s{font-size:.85rem;opacity:.8;margin-top:.2rem}
 
+/* ---------- Phones ---------- */
+@media(max-width:899px){
+  .wrap{padding-block:.9rem 3rem}
+  .top{margin-bottom:1rem}
+  .brand{font-size:1.1rem}
+  .catbanner{padding:.9rem 1.1rem 2.9rem;margin-bottom:1.3rem;border-radius:16px;box-shadow:6px 6px 0 var(--acc)}
+  .catbanner::after{height:26px}
+  .catbanner .catname{font-size:clamp(1.7rem,8vw,2.4rem)}
+  .catbanner .lotmeta{font-size:.72rem}
+  .auction.panel{padding:1.1rem 1rem 1rem}
+  .pool{max-height:38vh;grid-template-columns:repeat(auto-fill,minmax(135px,1fr))}
+  .bidbox.dock{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:6;background:var(--wool);margin:1rem -.55rem 0;padding:.7rem .7rem .75rem;border:3px solid var(--line);border-radius:14px;box-shadow:0 0 0 4px var(--wool),4px 4px 0 4px var(--line)}
+  .bidbox.dock .picked{font-size:1rem}
+  .bidbox.dock{gap:.5rem}
+  .bidbox.dock .numlab{display:none}
+  .bidbox.dock .num{width:3.4ch;font-size:1.35rem}
+  .bidbox.dock .quick{gap:.3rem}
+  .bidbox.dock .quick button{padding:.25rem .55rem}
+  .dockhead{font-size:1.05rem}
+  .wide,.auction .maxnote{display:none}
+  .ahead p{font-size:.95rem}
+  .bidbox.dock .btn.acc{flex:1 1 auto}
+  .ahead h3{font-size:1.25rem}
+  .center.next{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:6}
+  .lotname{font-size:clamp(1.6rem,8vw,2.2rem)}
+  .bidnow .big{font-size:2.4rem}
+}
 @media(max-width:480px){
   .panel{padding:1.1rem}
   .player,.squadcard{padding:0}
   .player .ph{font-size:.95rem;padding:.5rem .7rem}
+  .player .pb{padding:.7rem .8rem .9rem}
   .budget .money{font-size:1.7rem}
-  .catbanner{padding:1rem 1.2rem 3.3rem}
-  .fairisle{height:92px}
   .giftag{padding:1.2rem 1.4rem 1.3rem 3.6rem}
+  .top .tools .btn.sm{font-size:.72rem;padding:.38rem .55rem}
 }
 @media(prefers-reduced-motion:reduce){
   .sold,.reveal li,.squadcard .foot,.gotaway,.pundit,.thinking .bell{animation:none}
@@ -341,55 +388,56 @@ b,strong{font-weight:700}
 "use strict";
 /* Items are listed most iconic first. That order sets the hidden base score (100 down to 45). The pool is shuffled on screen. */
 const CATS=[
- {id:"xfilms",group:"xmas",name:"Christmas Films",tag:"Sofa, blanket, Quality Street on the armrest",items:["Elf","Home Alone","The Muppet Christmas Carol","Love Actually","Die Hard","The Holiday","It's a Wonderful Life","Home Alone 2: Lost in New York","The Grinch (Jim Carrey)","Arthur Christmas","Nativity!","The Polar Express","Miracle on 34th Street","National Lampoon's Christmas Vacation","Scrooged","The Santa Clause","Jingle All the Way","Gremlins","The Nightmare Before Christmas","Klaus","Bad Santa","White Christmas","Last Christmas","Four Christmases","Get Santa","Fred Claus","Santa Claus: The Movie","Scrooge (Alastair Sim)","Mickey's Christmas Carol","Jack Frost","Edward Scissorhands","The Family Stone","Noelle","Surviving Christmas"]},
- {id:"xsongs",group:"xmas",name:"Christmas Bangers",tag:"Mariah thaws out on 1 November",items:["Fairytale of New York","All I Want for Christmas Is You","Last Christmas","Merry Xmas Everybody","Do They Know It's Christmas?","I Wish It Could Be Christmas Everyday","Driving Home for Christmas","Step into Christmas","Merry Christmas Everyone","Stay Another Day","Walking in the Air","Happy Xmas (War Is Over)","Wonderful Christmastime","Rockin' Around the Christmas Tree","It's Beginning to Look a Lot Like Christmas","Mistletoe and Wine","Santa Tell Me","Lonely This Christmas","Jingle Bell Rock","Underneath the Tree","Christmas Lights","2000 Miles","Feliz Navidad","Mary's Boy Child","Thank God It's Christmas","Merry Christmas (Ed Sheeran and Elton John)","Christmas Time (Don't Let the Bells End)","White Christmas","Let It Snow!","Santa Baby","Christmas Wrapping","Silent Night","O Holy Night","Sausage Rolls for Everyone","One More Sleep","Mistletoe"]},
- {id:"stocking",group:"xmas",name:"Stocking Fillers",tag:"Satsuma in the toe, obviously",items:["Chocolate coins","Satsuma in the toe","Terry's Chocolate Orange","Selection box","Lynx gift set","Fluffy socks","Lip balm","Scratch card","Toblerone","A Rubik's Cube","Novelty pants","Pack of playing cards","Bath bomb","Mini Baileys","Hand warmers","A yo-yo","Slime","A torch","Batteries","Bubble bath","Pez dispenser","Hot chocolate bomb","A book token","Bouncy ball","Fake moustache","Kinder egg","Toothbrush","A keyring","Novelty pen","Wind-up toy","Magic trick set","Lottery ticket","Glow sticks","Sticker book"]},
- {id:"afters",group:"xmas",name:"Christmas Afters",tag:"There's always room for pudding",items:["Christmas pudding on fire","Trifle","Yule log","Mince pies","Cheesecake","Brandy butter","Christmas cake","Viennetta","After Eights","Cheese board","Panettone","Black Forest gateau","Sticky toffee pudding","Profiteroles","Mince pie with cream","Baileys cheesecake","Pavlova","Stollen","Custard","Banoffee pie","Lemon meringue pie","Port and Stilton","Gingerbread men","Clotted cream","Christmas pudding ice cream","Mint Matchmakers","Bread and butter pudding","Jelly and ice cream","Cranachan","Tiramisu"]},
- {id:"tipples",group:"xmas",name:"Festive Tipples",tag:"It's Christmas, it's allowed",items:["Baileys over ice","Mulled wine","Prosecco","Bucks Fizz at breakfast","A Snowball","Hot port","Irish coffee","Champagne","Port","Hot toddy","Mulled cider","Sherry","Espresso martini","Eggnog","Gluhwein at the market","Advocaat","Tia Maria","Amaretto","Cointreau","Winter Pimm's","Kir Royale","Brandy","Hot chocolate with Baileys","Guinness by the fire","Whiskey and ginger","Cherry brandy","Lambrini","Gin with cranberry","Cava","Bellini","Babycham","Shloer for the drivers"]},
- {id:"panto",group:"xmas",name:"Panto",tag:"Oh no it isn't. Oh yes it is.",items:["He's behind you!","Oh no it isn't!","The Dame","Booing the villain","Sweets thrown into the crowd","Widow Twankey","Cinderella","Aladdin","Jack and the Beanstalk","Buttons","The Ugly Sisters","The panto horse","Kids called up on stage","The ghost bench routine","Dick Whittington","Peter Pan","Captain Hook","Snow White","A soap star as the baddie","The song sheet sing-along","The slosh scene","The Fairy Godmother","Mother Goose","Puss in Boots","Beauty and the Beast","Sleeping Beauty","Robin Hood","Twelve Days of Christmas routine","Jokes for the parents","A shout-out for the Brownies","Ice cream at the interval","Abanazar"]},
- {id:"deck",group:"xmas",name:"Deck the Halls",tag:"Up on the first. Not a day before.",items:["Real tree","Fairy lights","The angel on top","Tinsel","Baubles","Advent calendar","Wreath on the door","Star on top","Stockings over the fireplace","Light-up reindeer in the garden","Inflatable Santa","Mistletoe","Paper chains","Candy canes on the tree","Christmas cards on a string","Nativity set","Fake snow sprayed on the window","Poinsettia","Holly","Christmas village on the sideboard","Elf on the Shelf","Garland up the bannister","Icicle lights","Candle in the window","Lametta","Light-up window silhouettes","Christmas tree skirt","Pine cones","Gingerbread house","Dancing Santa that sings","A house lit up like Blackpool"]},
- {id:"presents",group:"xmas",name:"Best Present Ever",tag:"6am, wrapping paper everywhere",items:["A bike","PlayStation","Game Boy","Nintendo Wii","Scalextric","Furby","Buzz Lightyear","Sega Mega Drive","Nintendo 64","Barbie Dreamhouse","Lego Millennium Falcon","Mr Frosty","Polly Pocket","A football kit with your name on","Tracy Island","Baby Annabell","Micro Machines","Sylvanian Families","Nerf gun","Roller skates","Walkman","iPod","Power Rangers Megazord","Hornby train set","Stretch Armstrong","Bop It","Spirograph","Dreamphone","Girl's World","Etch A Sketch","Remote control car","Xbox 360","Hatchimals","Action Man","Teletubby that talks"]},
- {id:"characters",group:"xmas",name:"Christmas Characters",tag:"Naughty or nice?",items:["Santa","Rudolph","Buddy the Elf","Kevin McCallister","The Snowman","The Grinch","Ebenezer Scrooge","Frosty the Snowman","Mrs Claus","Hans Gruber","Tiny Tim","Jack Skellington","The Three Wise Men","Kevin the Carrot","Clark Griswold","Gizmo","The Ghost of Christmas Yet to Come","The Nutcracker","Mog the cat","Monty the Penguin","The Gingerbread Man","Cindy Lou Who","Krampus","Jack Frost","The Polar Express conductor","Bad Santa","Natalie from Love Actually","Mr Bean at Christmas","Arthur Christmas","Billy Mack","The Snowdog","Dasher, Dancer and the rest"]},
- {id:"buffet",group:"xmas",name:"Christmas Party Buffet",tag:"Prawn ring energy",items:["Pigs in blankets","Sausage rolls","Prawn ring","Cocktail sausages","Cheese and pineapple on sticks","Vol-au-vents","Mini Yorkshires with beef","Baked Camembert","Cheese footballs","Twiglets","Scotch eggs","Mini quiches","Pringles poured into a bowl","Chicken satay skewers","Smoked salmon blinis","Prawn cocktail","Mini samosas","Pate on crackers","Cheese straws","Duck spring rolls","Breaded mushrooms","Garlic dough balls","Onion bhajis","Mini pizzas","Chipolatas in honey","Turkey and stuffing sandwiches","Coleslaw nobody touches","Chilli crackers","Celery and dips","Crisps in a novelty bowl","Iceland party platter"]},
- {id:"telly",group:"xmas",name:"Christmas Telly",tag:"Radio Times circled in biro",items:["The Snowman","Only Fools Christmas special","Doctor Who Christmas special","Strictly Christmas special","Wallace & Gromit","Morecambe & Wise Christmas Show","Call the Midwife special","The Royle Family Christmas","Blackadder's Christmas Carol","The Vicar of Dibley special","Top of the Pops Christmas","Harry Potter on ITV","Home Alone on Channel 4","The Muppet Christmas Carol on the BBC","Michael McIntyre's Big Christmas Show","Ghosts Christmas special","Downton Abbey special","The Gruffalo","Room on the Broom","Stick Man","Zog","Christmas University Challenge","Pointless Celebrities","The Great Christmas Bake Off","Celebrity Mastermind","Mrs Brown's Boys special","The Snowman and the Snowdog","Father Christmas (Raymond Briggs)","Christmas Top Gear","Outnumbered Christmas special","Peter Kay's Car Share special","The Grinch on Sky"]},
- {id:"eve",group:"xmas",name:"Christmas Eve",tag:"One more sleep",items:["New pyjamas","Christmas Eve box","Mince pie and sherry for Santa","Carrot for Rudolph","Tracking Santa on NORAD","Hanging up the stocking","Midnight Mass","The Christmas Eve pint","Wrapping presents at 1am","Last-minute shopping dash","Reindeer food on the lawn","Too excited to sleep","Reading The Night Before Christmas","Peeling the spuds for tomorrow","Driving home for Christmas","Building the bike at 2am","Fish supper","Opening one present early","Carols on the radio","Bumping into school mates in the local","Prosecco while wrapping","Running out of Sellotape","The turkey not fitting in the fridge","Christmas Eve takeaway","Batteries emergency","Watching Elf in pyjamas","Hiding presents from snoopers","The family arriving","A walk to see the lights","Getting to bed at 3am"]},
- {id:"secretsanta",group:"xmas",name:"Secret Santa",tag:"Ten quid limit, strictly enforced",items:["Novelty mug","Socks","Bottle of wine","Toblerone","Lynx Africa gift set","Gin in a fishbowl glass","Scented candle","Hot sauce set","Mug with your face on it","Selection box","Hip flask","Desk plant","Joke book","Chocolate orange","Bottle opener","Mini whiskey","Stress ball","Beard comb","Calendar of someone's dog","USB fan","Rubber duck","Re-gifted Body Shop set","Cheese knife set","Desk Zen garden","Costa gift card","Bath bombs","Light-up tie","Popcorn kit","Bluetooth speaker from TK Maxx","Phone stand","Fridge magnet"]},
- {id:"dinnerlines",group:"xmas",name:"Overheard at Christmas Dinner",tag:"Pass the gravy, not the politics",items:["Pass the gravy","Who wants the wishbone?","I'm stuffed","There's loads more in the kitchen","Put your hat on","Who's driving?","No politics at the table","Is the turkey meant to be pink?","Just a small bit for me","Leave room for pudding","The turkey's a bit dry","Did you make the gravy yourself?","Shall we do the crackers?","Mind, the plate's hot","Anyone for seconds?","Phones away at the table","Who put the Baileys in the fridge?","You have to have one sprout","Bread sauce is disgusting","Has anyone fed the dog?","What do you call a penguin in the desert?","We'll do the washing up later","I'll just have a bit of the skin","Best one yet, that","Who's saying grace?","I don't want to make a fuss","Is your mother coming next year?","There's enough here to feed an army","Somebody check the roasties","Don't tell me the score"]},
- {id:"attic",group:"xmas",name:"The Decorations Box",tag:"Lights in a knot, one bulb gone",items:["Lights tangled in a knot","The angel with one wing","A bauble you made in Year 2","Tinsel that's gone bald","Spare bulbs for the lights","The good baubles from Nana","A bauble with a baby photo","Last year's Christmas cards","Half a nativity set","Sellotape with no end","The Christmas tree stand","A star missing a point","Plastic holly","An advent calendar from 2019","Fake snow in a can","A candle with no wick left","A single wise man","Glitter from a broken bauble","A Santa hat","Musical box that plays half a carol","Gift tags from Poundland","Ribbon in a ball","A Christmas jumper that shrank","Christmas cracker toys","A Christmas CD","Battery pack with dead batteries","Wreath that's lost its berries","Paper chains from the kids","The fuse you always need","A mouse nest"]},
- {id:"nye",group:"xmas",name:"New Year's Eve",tag:"Overhyped, overpriced, unforgettable",items:["The countdown","The kiss at midnight","Auld Lang Syne","London fireworks on the BBC","Jools Holland's Hootenanny","Party poppers","A house party","Prosecco at midnight","Ringing your mam at midnight","Club night for 40 quid","Resolutions you won't keep","Big Ben bongs","Taxi surge pricing","A sparkly outfit","Sequins everywhere","Singing in the street","Hogmanay","Fireworks from the bedroom window","Asleep before midnight","Takeaway and telly","The Dublin countdown concert","Charades at 11pm","Bin bags of empty cans","First footing with a lump of coal","Glitter on your face for a week","The phone network going down","Losing your mates by 12.05","Paper crowns from the crackers","A Chinese takeaway at 2am","Walking home at sunrise"]},
- {id:"snowday",group:"xmas",name:"Snow Day",tag:"Two centimetres. Schools shut.",items:["Sledging on a tea tray","Snowball fight","Building a snowman","School's closed","Snow angels","Hot chocolate after","Carrot for the nose","Wet gloves on the radiator","The first footprints","Frozen windscreen","Snowball down your back","Icicles on the gutter","Sliding on the ice","Bread and milk panic buying","Gritters on the news","An igloo that took all day","Dad defrosting the car with the kettle","Wellies two sizes too big","The car that wouldn't start","Trains cancelled","The dog confused by snow","Snowman with a scarf","Slush by lunchtime","Snow on the trampoline","Red cheeks and a runny nose","Plastic bags in your wellies","Stuck on the hill","Snowball with a stone in it","Weather warning","Working from home in pyjamas"]},
- {id:"crimes",group:"xmas",name:"Christmas Crimes",tag:"Straight onto the naughty list",items:["Eating the advent calendar in one go","Taking the last purple one","Putting the tree up in October","Regifting to the person who gave it","Opening presents early","Leaving the price tag on","Not wearing your cracker hat","Spoiling the Christmas special","Turning off the film halfway","Hogging the Celebrations Maltesers","Decorations down on Boxing Day","A gift card with nothing on it","Wrapping in newspaper","Falling asleep in the film you picked","Eating Santa's mince pie","Skipping the washing up","Refusing to play charades","Reusing the gift bag in front of them","Petrol station presents","Mariah Carey in October","A fake tree (controversial)","Reading the cracker punchline first","Hiding the good chocolates","Not sending cards back","Pulling a cracker on your own","Leaving the lights on all night","Tinsel on the cat","Cheating at Monopoly","Saying you don't do presents","Opening the Quality Street from the bottom"]},
- {id:"guests",group:"xmas",name:"Christmas Dinner Guests",tag:"Who gets the good cracker?",items:["Michael Buble","Mariah Carey","Dolly Parton","Nigella Lawson","Billy Connolly","Joanna Lumley","Bradley Walsh","Taylor Swift","Noddy Holder","Ryan Reynolds","Rick Astley","Kylie Minogue","Richard Osman","Ruth Jones","Rylan","Hugh Grant","Brendan O'Carroll","Romesh Ranganathan","Greg Davies","Jack Whitehall","Joe Wicks","Shakin' Stevens","Holly Willoughby","Clare Balding","Martine McCutcheon","Matt Lucas","Bear Grylls","Bill Nighy","Brian Cox (the physicist)","Elton John","Andrea Bocelli","Dermot O'Leary"]},
- {id:"games",group:"wild",sub:"play",name:"Video Games",tag:"One more go, then dinner",items:["Mario Kart","FIFA","GoldenEye","Tetris","Pokemon Red and Blue","Grand Theft Auto","Call of Duty","Sonic the Hedgehog","Crash Bandicoot","Minecraft","Wii Sports","Fortnite","The Sims","Tony Hawk's Pro Skater","Spyro","Snake on the Nokia","Football Manager","Super Mario 64","Zelda: Ocarina of Time","Tekken","Street Fighter II","SingStar","Buzz! quiz","Guitar Hero","Worms","Lemmings","Animal Crossing","Red Dead Redemption","Pac-Man","Space Invaders","Angry Birds","Brain Training","Halo","Rocket League","Candy Crush"]},
- {id:"saturday",group:"wild",sub:"screen",name:"Saturday Telly",tag:"Cartoons, Coco Pops and Noel's House Party",items:["SMTV Live","Live & Kicking","Noel's House Party","Mr Blobby","Rugrats","The Den","Byker Grove","Fun House","Teletubbies","Pokemon","Get Your Own Back","Round the Twist","The Queen's Nose","Knightmare","Grange Hill","Dennis the Menace","Bananaman","Count Duckula","Fireman Sam","Postman Pat","Bosco","Zig and Zag","Tiswas","Going Live!","CD:UK","Hey Arnold!","Saved by the Bell","Sabrina the Teenage Witch","The Animals of Farthing Wood","Sooty","Thunderbirds","Fraggle Rock","Dexter's Laboratory","The Raccoons"]},
- {id:"chains",group:"wild",sub:"food",name:"Chain Restaurants",tag:"Loyalty card already in the wallet",items:["McDonald's","KFC","Wagamama","Nando's","Greggs","Five Guys","Pizza Express","Burger King","Wetherspoons","Toby Carvery","Domino's","Subway","Pizza Hut","Frankie & Benny's","Wimpy","Supermac's","TGI Fridays","Harvester","Bella Italia","Zizzi","Pret","Leon","Itsu","Wingstop","Taco Bell","Wendy's","Krispy Kreme","Costa","Starbucks","Abrakebabra","Ask Italian","Prezzo","Chiquito","Beefeater","Little Chef"]},
- {id:"sitcom",group:"wild",sub:"screen",name:"Sitcom Legends",tag:"Lovely jubbly",items:["Del Boy","Father Ted","David Brent","Mrs Doyle","Basil Fawlty","Nessa","Mark Corrigan","Super Hans","Jay Cartwright","Sister Michael","Jim Royle","Victor Meldrew","Hyacinth Bucket","Trigger","Rodney","Blackadder","Baldrick","Father Dougal","Father Jack","Bernard Black","Moss","Uncle Bryn","Pam Shipman","Smithy","Gareth Keenan","Edina and Patsy","Rab C Nesbitt","Granda Joe","Michelle Mallon","Erin Quinn","Mr Bean","Frank Spencer","Rigsby","Arnold Rimmer"]},
- {id:"groupchat",group:"wild",sub:"life",name:"The Group Chat",tag:"47 unread, all memes",items:["Four-minute voice note","Left on read","Thumbs up as a full reply","The chat renamed again","A meme from 2014","Someone's baby photos","Planning a night out for six months","The person who only reacts","Muted for a year","Typing... then nothing","Screenshot sent to the wrong chat","Splitting the bill drama","The Wordle scores","Football banter at 2am","A link nobody opens","Mum replying with a full stop","A poll nobody answers","Happy birthday spam","Deleted message suspicion","A video too big to load","Who's coming? Silence.","GIF war","The admin power trip","Leaving and getting re-added","Fantasy football gloating","Ok.","Holiday photos from the beach","Bus delay updates","The secret second group chat","Sorry, just seen this"]},
- {id:"warmers",group:"wild",sub:"food",name:"Winter Warmers",tag:"Big coat food",items:["Shepherd's pie","Irish stew","Stew with dumplings","Bangers and mash","Toad in the hole","Cottage pie","Steak and ale pie","Leek and potato soup","Chilli con carne","Lasagne","Mac and cheese","Coddle","Fish pie","Lancashire hotpot","Tomato soup and a cheese toastie","Chicken curry","Jacket potato","Porridge","Apple crumble and custard","Bread and butter pudding","Spotted dick","Goulash","Scouse","Cawl","Pot roast","Minestrone","Ramen","Beef stroganoff","Chicken pie","Hot chocolate"]},
- {id:"cocktails",group:"wild",sub:"food",name:"Cocktails",tag:"Two for one before 8pm",items:["Espresso martini", "Pornstar martini", "Mojito", "Margarita", "Pina colada", "Aperol spritz", "Negroni", "Cosmopolitan", "Long Island iced tea", "Sex on the Beach", "Old fashioned", "Daiquiri", "Bloody Mary", "Moscow mule", "Mai tai", "Tequila sunrise", "Caipirinha", "Whiskey sour", "Manhattan", "Dark 'n' Stormy", "French martini", "Hugo spritz", "Woo Woo", "Blue Lagoon", "Cuba libre", "Paloma", "Amaretto sour", "Singapore sling", "Zombie", "Gimlet", "Mudslide", "B52 shot"]},
- {id:"cheese",group:"wild",sub:"food",name:"Cheeses",tag:"Crackers optional, chutney essential",items:["Mature Cheddar", "Brie", "Halloumi", "Mozzarella", "Parmesan", "Stilton", "Camembert", "Red Leicester", "Feta", "Wensleydale", "Babybel", "Cashel Blue", "Dubliner", "Gouda", "Burrata", "Goat's cheese", "Manchego", "Double Gloucester", "Edam", "Gorgonzola", "Smoked Applewood", "Comte", "Gruyere", "Emmental", "Port Salut", "Lancashire", "Cornish Yarg", "Ricotta", "Paneer", "Dairylea triangles", "Cheese strings", "Durrus"]},
- {id:"worldfood",group:"wild",sub:"food",name:"World Food",tag:"Street food market, no queue too long",items:["Tacos", "Sushi", "Dim sum", "Gyoza", "Bao buns", "Burrito", "Shawarma", "Pho", "Jerk chicken", "Katsu curry", "Korean fried chicken", "Paella", "Falafel", "Banh mi", "Pizza napoletana", "Churros", "Bibimbap", "Pierogi", "Laksa", "Arancini", "Souvlaki", "Empanadas", "Masala dosa", "Poke bowl", "Birria tacos", "Currywurst", "Poutine", "Tapas", "Ceviche", "Nasi goreng", "Jollof rice", "Peking duck", "Pastel de nata"]},
- {id:"coffee",group:"wild",sub:"food",name:"Coffee Shop Order",tag:"Name spelt wrong on the cup",items:["Flat white", "Latte", "Cappuccino", "Americano", "Iced latte", "Oat latte", "Espresso", "Mocha", "Chai latte", "Hot chocolate", "Cortado", "Caramel macchiato", "Matcha latte", "Pumpkin spice latte", "Cold brew", "Frappuccino", "Iced americano", "Extra shot", "Gingerbread latte", "Piccolo", "Babyccino", "Affogato", "Decaf soy latte", "Almond croissant", "Pain au chocolat", "Cinnamon bun", "Banana bread", "Blueberry muffin", "Ham and cheese toastie", "Cookie the size of your face"]},
- {id:"gameshows",group:"wild",sub:"screen",name:"Game Shows",tag:"Come on down",items:["Who Wants to Be a Millionaire?", "Deal or No Deal", "Family Fortunes", "Countdown", "Catchphrase", "The Crystal Maze", "Blankety Blank", "Bullseye", "Total Wipeout", "Supermarket Sweep", "The Weakest Link", "Wheel of Fortune", "Golden Balls", "Takeshi's Castle", "Mastermind", "Strike It Lucky", "Tipping Point", "The Price Is Right", "Blockbusters", "Bargain Hunt", "Ready Steady Cook", "The Cube", "Big Break", "University Challenge", "Fifteen to One", "Ninja Warrior UK", "Play Your Cards Right", "Winning Streak", "Don't Forget the Lyrics!", "The Wall"]},
- {id:"franchises",group:"wild",sub:"screen",name:"Film Franchises",tag:"Box set marathon on the sofa",items:["Star Wars", "Harry Potter", "The Lord of the Rings", "James Bond", "Marvel", "Jurassic Park", "Toy Story", "Back to the Future", "Indiana Jones", "Fast & Furious", "Mission: Impossible", "Shrek", "The Godfather", "Pirates of the Caribbean", "Rocky", "The Matrix", "Alien", "Terminator", "The Dark Knight trilogy", "Spider-Man", "Bourne", "John Wick", "Despicable Me", "Paddington", "Ocean's", "Men in Black", "Ghostbusters", "The Hunger Games", "Twilight", "Mad Max", "Austin Powers", "Bridget Jones", "Planet of the Apes", "Transformers"]},
- {id:"floorfillers",group:"wild",sub:"screen",name:"Floor Fillers",tag:"First dance done, now the real wedding",items:["Mr Brightside", "Don't Stop Me Now", "Dancing Queen", "Sweet Caroline", "September", "Valerie", "Come On Eileen", "Livin' on a Prayer", "I Wanna Dance with Somebody", "Uptown Funk", "Shout", "Hey Ya!", "Murder on the Dancefloor", "Angels", "Mr Blue Sky", "Galway Girl", "I'm Gonna Be (500 Miles)", "Total Eclipse of the Heart", "YMCA", "Cha Cha Slide", "Macarena", "Superstition", "Shut Up and Dance", "Dancing in the Moonlight", "Never Gonna Give You Up", "Rock DJ", "Africa", "Don't Stop Believin'", "Footloose", "Wonderwall", "Zombie", "Bohemian Rhapsody", "Proud Mary", "The Time Warp", "Gold"]},
- {id:"cartoons",group:"wild",sub:"screen",name:"Cartoon Characters",tag:"Before school, bowl on your lap",items:["Homer Simpson", "Bugs Bunny", "Scooby-Doo", "SpongeBob SquarePants", "Tom and Jerry", "Bart Simpson", "Mickey Mouse", "Peppa Pig", "Bluey", "Pikachu", "Danger Mouse", "Fred Flintstone", "Garfield", "Snoopy", "Winnie the Pooh", "Daffy Duck", "Road Runner", "Popeye", "Peter Griffin", "Stewie Griffin", "Bob the Builder", "Dora the Explorer", "The Pink Panther", "Johnny Bravo", "The Powerpuff Girls", "Taz", "Ben 10", "Mr Benn", "Roobarb and Custard", "Captain Planet", "Inspector Gadget", "Shaun the Sheep", "Wile E. Coyote"]},
- {id:"sports",group:"wild",sub:"play",name:"Sport on the Telly",tag:"Something on in the pub",items:["Football", "Darts", "Rugby", "Snooker", "Tennis", "Formula 1", "Boxing", "Golf", "Cricket", "Hurling", "Horse racing", "Gaelic football", "UFC", "Athletics", "Cycling", "NFL", "Swimming", "Gymnastics", "Diving", "Basketball", "Ice hockey", "Curling", "Sumo", "Rowing", "Bowls", "Table tennis", "Badminton", "Netball", "Greyhounds", "Sailing", "Squash", "Handball"]},
- {id:"worldcup",group:"wild",sub:"play",name:"World Cup Moments",tag:"Where were you when...",items:["Gazza's tears, 1990", "Geoff Hurst, 1966", "Maradona's Hand of God", "Maradona's solo goal v England", "Michael Owen v Argentina, 1998", "Packie Bonner's penalty save, 1990", "David O'Leary's winning penalty, 1990", "Ray Houghton v Italy, 1994", "Robbie Keane v Germany, 2002", "Zidane's headbutt", "Messi lifting it in 2022", "Mbappe's final hat-trick", "Germany 7-1 Brazil", "Beckham's red card, 1998", "Rooney's red card, 2006", "Lampard's ghost goal", "Southgate's waistcoat", "Pickford's shootout save, 2018", "Bergkamp v Argentina, 1998", "Iniesta in the 2010 final", "Roger Milla's corner flag dance", "Gordon Banks saves from Pele", "Van Persie's flying header", "Ronaldo's 2002 haircut", "Suarez's bite", "Tardelli's scream", "Schillaci's Golden Boot", "Harry Kane's Golden Boot, 2018", "James Rodriguez's volley", "Saipan", "Cameroon beat Argentina, 1990", "Rivaldo's play-acting"]},
- {id:"gym",group:"wild",sub:"play",name:"Gym Life",tag:"Leg day? Never heard of it",items:["Parkrun", "Leg day", "Mirror selfie", "Protein shake", "The grunter", "Spin class", "Couch to 5K", "January joiners", "Treadmill on max incline", "Sauna chat", "Never re-racking the weights", "Personal trainer", "Pre-workout", "Curling in the squat rack", "Headphones dying mid-set", "Paying for a gym you never go to", "Hyrox", "Yoga", "Kettlebells", "Protein bar", "The gym bag that smells", "Rowing machine", "Stairmaster", "Creatine", "Closing your watch rings", "Foam roller", "Cold plunge", "Phone call on the bike", "Battle ropes", "Gym crush"]},
- {id:"phones",group:"wild",sub:"life",name:"Phones",tag:"Snake, ringtones and 160 characters",items:["Nokia 3310", "Original iPhone", "Motorola Razr", "BlackBerry", "Nokia 8210", "Sony Ericsson Walkman phone", "Nokia N95", "Samsung Galaxy S3", "iPhone 4", "Nokia 8110 banana phone", "Sony Ericsson K800i", "Nokia 5110", "Samsung flip phone", "LG Chocolate", "HTC Desire", "Nokia 6230", "Motorola StarTAC", "Nokia N-Gage", "Samsung Galaxy Note", "Google Pixel", "Nokia 1100", "Sidekick", "Palm Pilot", "Pager", "Alcatel One Touch", "Sony Ericsson T610", "Motorola Pebl", "Nokia Lumia", "Galaxy Z Flip", "A landline with a curly cord", "Payphone and a 20p"]},
- {id:"schooltrips",group:"wild",sub:"life",name:"School Trips",tag:"Permission slip signed, packed lunch gone by 10",items:["Alton Towers", "The back seat of the coach", "Singing on the coach", "Packed lunch eaten by 10am", "The gift shop", "Residential trip", "The disco on the residential", "Thorpe Park", "Science Museum", "Natural History Museum", "The zoo", "Someone sick on the coach", "Teacher in jeans", "Head count at the services", "Disposable camera", "Pencil with a feather on top", "Fudge from the gift shop", "Buddy system", "Worksheet on a clipboard", "Farm visit", "Panto trip", "Swimming lessons", "French exchange", "Ski trip", "Fota Wildlife Park", "Tayto Park", "Dublin Zoo", "Cadbury World", "Chessington", "Legoland", "Losing someone at the services"]},
- {id:"office",group:"wild",sub:"life",name:"Office Life",tag:"Could have been an email",items:["Free cake in the kitchen", "Payday", "Friday drinks", "Reply all", "You're on mute", "Out of office on", "Meeting that could have been an email", "The leaving do", "Someone stole my lunch", "Hot desking", "Birthday card collection", "Microwave queue", "Fire drill in the rain", "Printer jam", "Office dog", "Casual Friday", "Annual leave approved", "Team building day", "Coffee machine gossip", "The away day", "Performance review", "Christmas party gossip", "Standing desk", "Snack drawer", "Lanyard", "Desk plant", "Wellness Wednesday", "Working from home Monday", "Per my last email", "Let's take this offline"]},
- {id:"airport",group:"wild",sub:"life",name:"The Airport",tag:"A pint at 6am is fine here",items:["Spoons pint at 6am", "Duty free perfume spritz", "Window seat", "Lounge access", "Gate change sprint", "Liquids in a clear bag", "Priority boarding", "Refreshing the departure board", "Big bag of sweets from WHSmith", "Neck pillow", "Delayed flight", "Pret at the airport", "Clapping when it lands", "Passport eGates", "Duty free gin", "Final call announcement", "The carousel wait", "Cabin bag sizer panic", "Holiday clothes in February", "Plane food", "Seatbelt sign ping", "Ryanair landing fanfare", "Lost luggage", "Bureau de change rates", "Taxi rank on arrival", "Fast track security", "Shoes off at security", "Watching planes from the window", "Overpriced bottle of water", "Your bag coming out first"]},
- {id:"flatshare",group:"wild",sub:"life",name:"The Flat Share",tag:"Your milk, my milk, our milk",items:["Passive-aggressive notes", "Labelled milk", "The washing up mountain", "Bins rota", "Heating wars", "The partner who basically lives here", "Fridge shelf politics", "Thin walls", "The landlord who never fixes anything", "Damp in the bathroom", "Getting the deposit back", "WiFi password on the fridge", "Shared Netflix", "Mouldy bread", "Parcels for old tenants", "The 3am party", "Toilet roll standoff", "The housemate you never see", "Who used my good frying pan?", "Shower hair", "Inspection day panic clean", "Oven nobody cleaned", "Dish rack Jenga", "Hoover nobody empties", "Rent day", "House group chat", "Council tax letter", "Spare room office", "Leaving drinks for a housemate", "The broken extractor fan"]},
- {id:"superpowers",group:"wild",sub:"fun",name:"Superpowers",tag:"Choose wisely. The hangover one is tempting.",items:["Flight", "Teleportation", "Invisibility", "Time travel", "Never getting a hangover", "Mind reading", "Super speed", "Super strength", "Healing", "Speaking every language", "Stopping time", "Talking to animals", "Telekinesis", "Never needing sleep", "Shape-shifting", "Breathing underwater", "Photographic memory", "Controlling the weather", "Infinite phone battery", "Always finding a parking space", "X-ray vision", "Immortality", "Always knowing the pub quiz answer", "Turning traffic lights green", "Falling asleep instantly on planes", "Perfect pitch", "Never getting lost", "Cooking anything perfectly", "Being incredibly lucky", "Pausing real life like the telly"]},
- {id:"dreamjobs",group:"wild",sub:"fun",name:"Dream Jobs",tag:"What did you want to be when you were eight?",items:["Footballer", "Astronaut", "Rock star", "Pilot", "Vet", "Formula 1 driver", "Chocolate taster", "Video game tester", "Zookeeper", "Firefighter", "Spy", "DJ in Ibiza", "Travel writer", "Michelin-star chef", "Lifeguard on Bondi Beach", "Wildlife cameraman", "Dog walker", "Ski instructor", "Toy designer", "Hotel critic", "Match of the Day pundit", "Archaeologist", "Sommelier", "Netflix tagger", "Weather presenter", "Professional sleeper", "Tour guide", "Theme park ride tester", "Racing tipster", "Marine biologist"]},
- {id:"animals",group:"wild",sub:"fun",name:"Animal Kingdom",tag:"In David Attenborough's voice, please",items:["Lion", "Elephant", "Penguin", "Dolphin", "Tiger", "Panda", "Otter", "Red panda", "Giraffe", "Koala", "Sloth", "Polar bear", "Gorilla", "Cheetah", "Owl", "Hedgehog", "Puffin", "Fox", "Kangaroo", "Meerkat", "Capybara", "Orca", "Octopus", "Wolf", "Golden eagle", "Seal", "Badger", "Flamingo", "Hippo", "Rhino", "Zebra", "Great white shark", "Quokka"]}
+ {id:"xfilms",group:"xmas",name:"Christmas Films",tag:"Sofa, blanket, Quality Street on the armrest",items:["Elf", "Home Alone", "The Muppet Christmas Carol", "Love Actually", "Die Hard", "The Holiday", "It's a Wonderful Life", "Home Alone 2: Lost in New York", "The Grinch (Jim Carrey)", "Arthur Christmas", "Nativity!", "The Polar Express", "Miracle on 34th Street", "National Lampoon's Christmas Vacation", "Scrooged", "The Santa Clause", "Jingle All the Way", "Gremlins", "The Nightmare Before Christmas", "Klaus", "Bad Santa", "White Christmas", "Last Christmas", "Four Christmases", "Get Santa", "Fred Claus", "Santa Claus: The Movie", "Scrooge (Alastair Sim)", "Mickey's Christmas Carol", "Jack Frost", "Edward Scissorhands", "The Family Stone", "Noelle", "Surviving Christmas", "The Christmas Chronicles", "A Boy Called Christmas", "Spirited", "Christmas with the Kranks", "The Man Who Invented Christmas", "Office Christmas Party", "Holiday Inn"]},
+ {id:"xsongs",group:"xmas",name:"Christmas Bangers",tag:"Mariah thaws out on 1 November",items:["Fairytale of New York", "All I Want for Christmas Is You", "Last Christmas", "Merry Xmas Everybody", "Do They Know It's Christmas?", "I Wish It Could Be Christmas Everyday", "Driving Home for Christmas", "Step into Christmas", "Merry Christmas Everyone", "Stay Another Day", "Walking in the Air", "Happy Xmas (War Is Over)", "Wonderful Christmastime", "Rockin' Around the Christmas Tree", "It's Beginning to Look a Lot Like Christmas", "Mistletoe and Wine", "Santa Tell Me", "Lonely This Christmas", "Jingle Bell Rock", "Underneath the Tree", "Christmas Lights", "2000 Miles", "Feliz Navidad", "Mary's Boy Child", "Thank God It's Christmas", "Merry Christmas (Ed Sheeran and Elton John)", "Christmas Time (Don't Let the Bells End)", "White Christmas", "Let It Snow!", "Santa Baby", "Christmas Wrapping", "Silent Night", "O Holy Night", "Sausage Rolls for Everyone", "One More Sleep", "Mistletoe", "Little Drummer Boy", "Have Yourself a Merry Little Christmas", "Christmas (Baby Please Come Home)", "Frosty the Snowman", "Run Rudolph Run"]},
+ {id:"stocking",group:"xmas",name:"Stocking Fillers",tag:"Satsuma in the toe, obviously",items:["Chocolate coins", "Satsuma in the toe", "Terry's Chocolate Orange", "Selection box", "Lynx gift set", "Fluffy socks", "Lip balm", "Scratch card", "Toblerone", "A Rubik's Cube", "Novelty pants", "Pack of playing cards", "Bath bomb", "Mini Baileys", "Hand warmers", "A yo-yo", "Slime", "A torch", "Batteries", "Bubble bath", "Pez dispenser", "Hot chocolate bomb", "A book token", "Bouncy ball", "Fake moustache", "Kinder egg", "Toothbrush", "A keyring", "Novelty pen", "Wind-up toy", "Magic trick set", "Lottery ticket", "Glow sticks", "Sticker book", "Lego minifigure", "Mini Pringles", "Nail varnish", "Fidget spinner", "Squishmallow", "Bottle of bubbles", "Hair scrunchies"]},
+ {id:"afters",group:"xmas",name:"Christmas Afters",tag:"There's always room for pudding",items:["Christmas pudding on fire", "Trifle", "Yule log", "Mince pies", "Cheesecake", "Brandy butter", "Christmas cake", "Viennetta", "After Eights", "Cheese board", "Panettone", "Black Forest gateau", "Sticky toffee pudding", "Profiteroles", "Mince pie with cream", "Baileys cheesecake", "Pavlova", "Stollen", "Custard", "Banoffee pie", "Lemon meringue pie", "Port and Stilton", "Gingerbread men", "Clotted cream", "Christmas pudding ice cream", "Mint Matchmakers", "Bread and butter pudding", "Jelly and ice cream", "Cranachan", "Tiramisu", "Eton mess", "Chocolate fondant", "Millionaire's shortbread", "Rocky road", "Creme brulee", "Chocolate brownies", "Apple pie", "Lemon posset", "Fruit salad nobody touches", "Christmas pudding fried the next morning"]},
+ {id:"tipples",group:"xmas",name:"Festive Tipples",tag:"It's Christmas, it's allowed",items:["Baileys over ice", "Mulled wine", "Prosecco", "Bucks Fizz at breakfast", "A Snowball", "Hot port", "Irish coffee", "Champagne", "Port", "Hot toddy", "Mulled cider", "Sherry", "Espresso martini", "Eggnog", "Gluhwein at the market", "Advocaat", "Tia Maria", "Amaretto", "Cointreau", "Winter Pimm's", "Kir Royale", "Brandy", "Hot chocolate with Baileys", "Guinness by the fire", "Whiskey and ginger", "Cherry brandy", "Lambrini", "Gin with cranberry", "Cava", "Bellini", "Babycham", "Shloer for the drivers", "Sloe gin", "Rum and Coke", "Hot buttered rum", "White Russian", "Bombardino", "Limoncello", "Mulled gin", "Disaronno and Coke"]},
+ {id:"panto",group:"xmas",name:"Panto",tag:"Oh no it isn't. Oh yes it is.",items:["He's behind you!", "Oh no it isn't!", "The Dame", "Booing the villain", "Sweets thrown into the crowd", "Widow Twankey", "Cinderella", "Aladdin", "Jack and the Beanstalk", "Buttons", "The Ugly Sisters", "The panto horse", "Kids called up on stage", "The ghost bench routine", "Dick Whittington", "Peter Pan", "Captain Hook", "Snow White", "A soap star as the baddie", "The song sheet sing-along", "The slosh scene", "The Fairy Godmother", "Mother Goose", "Puss in Boots", "Beauty and the Beast", "Sleeping Beauty", "Robin Hood", "Twelve Days of Christmas routine", "Jokes for the parents", "A shout-out for the Brownies", "Ice cream at the interval", "Abanazar", "Wishee Washee", "The Genie of the Lamp", "Baron Hardup", "The principal boy", "Custard pie fight", "The panto cow", "Tommy the Cat", "The glass slipper"]},
+ {id:"deck",group:"xmas",name:"Deck the Halls",tag:"Up on the first. Not a day before.",items:["Real tree", "Fairy lights", "The angel on top", "Tinsel", "Baubles", "Advent calendar", "Wreath on the door", "Star on top", "Stockings over the fireplace", "Light-up reindeer in the garden", "Inflatable Santa", "Mistletoe", "Paper chains", "Candy canes on the tree", "Christmas cards on a string", "Nativity set", "Fake snow sprayed on the window", "Poinsettia", "Holly", "Christmas village on the sideboard", "Elf on the Shelf", "Garland up the bannister", "Icicle lights", "Candle in the window", "Lametta", "Light-up window silhouettes", "Christmas tree skirt", "Pine cones", "Gingerbread house", "Dancing Santa that sings", "A house lit up like Blackpool", "Snow globe", "Christmas cushions", "Festive doormat", "Window stickers", "Reindeer on the roof", "Christmas tea towels", "Bowl of satsumas and nuts", "Scented pine candle", "Light-up star in the window"]},
+ {id:"presents",group:"xmas",name:"Best Present Ever",tag:"6am, wrapping paper everywhere",items:["A bike", "PlayStation", "Game Boy", "Nintendo Wii", "Scalextric", "Furby", "Buzz Lightyear", "Sega Mega Drive", "Nintendo 64", "Barbie Dreamhouse", "Lego Millennium Falcon", "Mr Frosty", "Polly Pocket", "A football kit with your name on", "Tracy Island", "Baby Annabell", "Micro Machines", "Sylvanian Families", "Nerf gun", "Roller skates", "Walkman", "iPod", "Power Rangers Megazord", "Hornby train set", "Stretch Armstrong", "Bop It", "Spirograph", "Dreamphone", "Girl's World", "Etch A Sketch", "Remote control car", "Xbox 360", "Hatchimals", "Action Man", "Teletubby that talks", "Tamagotchi", "Super Nintendo", "Nintendo Switch", "Pogo stick", "Space hopper", "Lego Technic set"]},
+ {id:"characters",group:"xmas",name:"Christmas Characters",tag:"Naughty or nice?",items:["Santa", "Rudolph", "Buddy the Elf", "Kevin McCallister", "The Snowman", "The Grinch", "Ebenezer Scrooge", "Frosty the Snowman", "Mrs Claus", "Hans Gruber", "Tiny Tim", "Jack Skellington", "The Three Wise Men", "Kevin the Carrot", "Clark Griswold", "Gizmo", "The Ghost of Christmas Yet to Come", "The Nutcracker", "Mog the cat", "Monty the Penguin", "The Gingerbread Man", "Cindy Lou Who", "Krampus", "Jack Frost", "The Polar Express conductor", "Bad Santa", "Natalie from Love Actually", "Mr Bean at Christmas", "Arthur Christmas", "Billy Mack", "The Snowdog", "Dasher, Dancer and the rest", "The Ghost of Christmas Past", "The Ghost of Christmas Present", "Jacob Marley", "Bob Cratchit", "Mary and Joseph", "The Angel Gabriel", "Father Christmas (Raymond Briggs)", "Mr Fezziwig"]},
+ {id:"buffet",group:"xmas",name:"Christmas Party Buffet",tag:"Prawn ring energy",items:["Pigs in blankets", "Sausage rolls", "Prawn ring", "Cocktail sausages", "Cheese and pineapple on sticks", "Vol-au-vents", "Mini Yorkshires with beef", "Baked Camembert", "Cheese footballs", "Twiglets", "Scotch eggs", "Mini quiches", "Pringles poured into a bowl", "Chicken satay skewers", "Smoked salmon blinis", "Prawn cocktail", "Mini samosas", "Pate on crackers", "Cheese straws", "Duck spring rolls", "Breaded mushrooms", "Garlic dough balls", "Onion bhajis", "Mini pizzas", "Chipolatas in honey", "Turkey and stuffing sandwiches", "Coleslaw nobody touches", "Chilli crackers", "Celery and dips", "Crisps in a novelty bowl", "Iceland party platter", "Mini burgers", "Mini pork pies", "Devilled eggs", "Hummus and carrot sticks", "Chicken drumsticks", "Stuffing balls", "Pickled onions", "Crab sticks", "Party rings"]},
+ {id:"telly",group:"xmas",name:"Christmas Telly",tag:"Radio Times circled in biro",items:["The Snowman", "Only Fools Christmas special", "Doctor Who Christmas special", "Strictly Christmas special", "Wallace & Gromit", "Morecambe & Wise Christmas Show", "Call the Midwife special", "The Royle Family Christmas", "Blackadder's Christmas Carol", "The Vicar of Dibley special", "Top of the Pops Christmas", "Harry Potter on ITV", "Home Alone on Channel 4", "The Muppet Christmas Carol on the BBC", "Michael McIntyre's Big Christmas Show", "Ghosts Christmas special", "Downton Abbey special", "The Gruffalo", "Room on the Broom", "Stick Man", "Zog", "Christmas University Challenge", "Pointless Celebrities", "The Great Christmas Bake Off", "Celebrity Mastermind", "Mrs Brown's Boys special", "The Snowman and the Snowdog", "Father Christmas (Raymond Briggs)", "Christmas Top Gear", "Outnumbered Christmas special", "Peter Kay's Car Share special", "The Grinch on Sky", "Carols from King's", "The Royal Variety Performance", "Gogglebox Christmas special", "Not Going Out Christmas special", "Jonathan Creek Christmas special", "The Two Ronnies Christmas special", "The Strictly final", "Toy Story on BBC One"]},
+ {id:"eve",group:"xmas",name:"Christmas Eve",tag:"One more sleep",items:["New pyjamas", "Christmas Eve box", "Mince pie and sherry for Santa", "Carrot for Rudolph", "Tracking Santa on NORAD", "Hanging up the stocking", "Midnight Mass", "The Christmas Eve pint", "Wrapping presents at 1am", "Last-minute shopping dash", "Reindeer food on the lawn", "Too excited to sleep", "Reading The Night Before Christmas", "Peeling the spuds for tomorrow", "Driving home for Christmas", "Building the bike at 2am", "Fish supper", "Opening one present early", "Carols on the radio", "Bumping into school mates in the local", "Prosecco while wrapping", "Running out of Sellotape", "The turkey not fitting in the fridge", "Christmas Eve takeaway", "Batteries emergency", "Watching Elf in pyjamas", "Hiding presents from snoopers", "The family arriving", "A walk to see the lights", "Getting to bed at 3am", "Christingle", "Last-minute card writing", "A glass of milk for Santa", "Mulled wine with the neighbours", "Checking for snow", "The last advent calendar door", "The supermarket at 4pm", "Putting the presents under the tree", "Leaving the porch light on for Santa", "A Christmas Eve film marathon"]},
+ {id:"secretsanta",group:"xmas",name:"Secret Santa",tag:"Ten quid limit, strictly enforced",items:["Novelty mug", "Socks", "Bottle of wine", "Toblerone", "Lynx Africa gift set", "Gin in a fishbowl glass", "Scented candle", "Hot sauce set", "Mug with your face on it", "Selection box", "Hip flask", "Desk plant", "Joke book", "Chocolate orange", "Bottle opener", "Mini whiskey", "Stress ball", "Beard comb", "Calendar of someone's dog", "USB fan", "Rubber duck", "Re-gifted Body Shop set", "Cheese knife set", "Desk Zen garden", "Costa gift card", "Bath bombs", "Light-up tie", "Popcorn kit", "Bluetooth speaker from TK Maxx", "Phone stand", "Fridge magnet", "Mini Prosecco", "Coaster set", "Gin miniatures", "Crossword book", "Giant bar of Dairy Milk", "Pack of Uno cards", "Novelty Christmas jumper", "Hot water bottle", "Mug cake kit"]},
+ {id:"dinnerlines",group:"xmas",name:"Overheard at Christmas Dinner",tag:"Pass the gravy, not the politics",items:["Pass the gravy", "Who wants the wishbone?", "I'm stuffed", "There's loads more in the kitchen", "Put your hat on", "Who's driving?", "No politics at the table", "Is the turkey meant to be pink?", "Just a small bit for me", "Leave room for pudding", "The turkey's a bit dry", "Did you make the gravy yourself?", "Shall we do the crackers?", "Mind, the plate's hot", "Anyone for seconds?", "Phones away at the table", "Who put the Baileys in the fridge?", "You have to have one sprout", "Bread sauce is disgusting", "Has anyone fed the dog?", "What do you call a penguin in the desert?", "We'll do the washing up later", "I'll just have a bit of the skin", "Best one yet, that", "Who's saying grace?", "I don't want to make a fuss", "Is your mother coming next year?", "There's enough here to feed an army", "Somebody check the roasties", "Don't tell me the score", "Who's carving?", "Is there more gravy?", "Who made the stuffing?", "The dog's had the turkey", "I'll just pick", "Same time next year?", "Christmas calories don't count", "Pass the cranberry sauce", "Can someone open a window?", "Has anyone got a lighter for the pudding?"]},
+ {id:"attic",group:"xmas",name:"The Decorations Box",tag:"Lights in a knot, one bulb gone",items:["Lights tangled in a knot", "The angel with one wing", "A bauble you made in Year 2", "Tinsel that's gone bald", "Spare bulbs for the lights", "The good baubles from Nana", "A bauble with a baby photo", "Last year's Christmas cards", "Half a nativity set", "Sellotape with no end", "The Christmas tree stand", "A star missing a point", "Plastic holly", "An advent calendar from 2019", "Fake snow in a can", "A candle with no wick left", "A single wise man", "Glitter from a broken bauble", "A Santa hat", "Musical box that plays half a carol", "Gift tags from Poundland", "Ribbon in a ball", "A Christmas jumper that shrank", "Christmas cracker toys", "A Christmas CD", "Battery pack with dead batteries", "Wreath that's lost its berries", "Paper chains from the kids", "The fuse you always need", "A mouse nest", "An extension lead", "The good tablecloth", "Wrapping paper with 2cm left on the roll", "A broken nutcracker", "A stocking with your name spelt wrong", "A Santa sack", "Last year's unpulled crackers", "The plastic tree in its box", "Fake presents for under the tree", "Instructions for lights nobody kept"]},
+ {id:"nye",group:"xmas",name:"New Year's Eve",tag:"Overhyped, overpriced, unforgettable",items:["The countdown", "The kiss at midnight", "Auld Lang Syne", "London fireworks on the BBC", "Jools Holland's Hootenanny", "Party poppers", "A house party", "Prosecco at midnight", "Ringing your mam at midnight", "Club night for 40 quid", "Resolutions you won't keep", "Big Ben bongs", "Taxi surge pricing", "A sparkly outfit", "Sequins everywhere", "Singing in the street", "Hogmanay", "Fireworks from the bedroom window", "Asleep before midnight", "Takeaway and telly", "The Dublin countdown concert", "Charades at 11pm", "Bin bags of empty cans", "First footing with a lump of coal", "Glitter on your face for a week", "The phone network going down", "Losing your mates by 12.05", "Paper crowns from the crackers", "A Chinese takeaway at 2am", "Walking home at sunrise", "Sydney fireworks on the news", "A resolution written on your phone", "Party hats", "Champagne at midnight", "Staying in with a film", "The New Year's Day swim", "A fry on New Year's Day", "The pub at 11.59pm", "A text you regret at 12.03", "Fireworks in the park"]},
+ {id:"snowday",group:"xmas",name:"Snow Day",tag:"Two centimetres. Schools shut.",items:["Sledging on a tea tray", "Snowball fight", "Building a snowman", "School's closed", "Snow angels", "Hot chocolate after", "Carrot for the nose", "Wet gloves on the radiator", "The first footprints", "Frozen windscreen", "Snowball down your back", "Icicles on the gutter", "Sliding on the ice", "Bread and milk panic buying", "Gritters on the news", "An igloo that took all day", "Dad defrosting the car with the kettle", "Wellies two sizes too big", "The car that wouldn't start", "Trains cancelled", "The dog confused by snow", "Snowman with a scarf", "Slush by lunchtime", "Snow on the trampoline", "Red cheeks and a runny nose", "Plastic bags in your wellies", "Stuck on the hill", "Snowball with a stone in it", "Weather warning", "Working from home in pyjamas", "Catching snowflakes on your tongue", "Snow falling at night", "A snow fort", "The sledging hill", "Salt on the front steps", "A robin on the bird table", "Shovelling the drive", "The school closures list", "Snow on the car roof", "A snowman by the gate"]},
+ {id:"crimes",group:"xmas",name:"Christmas Crimes",tag:"Straight onto the naughty list",items:["Eating the advent calendar in one go", "Taking the last purple one", "Putting the tree up in October", "Regifting to the person who gave it", "Opening presents early", "Leaving the price tag on", "Not wearing your cracker hat", "Spoiling the Christmas special", "Turning off the film halfway", "Hogging the Celebrations Maltesers", "Decorations down on Boxing Day", "A gift card with nothing on it", "Wrapping in newspaper", "Falling asleep in the film you picked", "Eating Santa's mince pie", "Skipping the washing up", "Refusing to play charades", "Reusing the gift bag in front of them", "Petrol station presents", "Mariah Carey in October", "A fake tree (controversial)", "Reading the cracker punchline first", "Hiding the good chocolates", "Not sending cards back", "Pulling a cracker on your own", "Leaving the lights on all night", "Tinsel on the cat", "Cheating at Monopoly", "Saying you don't do presents", "Opening the Quality Street from the bottom", "Eating all the roasties", "Hogging the good chair", "Turning the big light on", "Opening the Baileys without asking", "Lid left off the Quality Street", "Hiding the remote", "A group text instead of a card", "Wearing someone's new jumper", "Asking how much it cost", "Waking everyone at 5am"]},
+ {id:"guests",group:"xmas",name:"Christmas Dinner Guests",tag:"Who gets the good cracker?",items:["Michael Buble", "Mariah Carey", "Dolly Parton", "Nigella Lawson", "Billy Connolly", "Joanna Lumley", "Bradley Walsh", "Taylor Swift", "Noddy Holder", "Ryan Reynolds", "Rick Astley", "Kylie Minogue", "Richard Osman", "Ruth Jones", "Rylan", "Hugh Grant", "Brendan O'Carroll", "Romesh Ranganathan", "Greg Davies", "Jack Whitehall", "Joe Wicks", "Shakin' Stevens", "Holly Willoughby", "Clare Balding", "Martine McCutcheon", "Matt Lucas", "Bear Grylls", "Bill Nighy", "Brian Cox (the physicist)", "Elton John", "Andrea Bocelli", "Dermot O'Leary", "David Tennant", "Olivia Colman", "Jamie Dornan", "Sandi Toksvig", "Lee Mack", "Tom Jones", "Paul Hollywood", "Sara Cox"]},
+ {id:"games",group:"wild",sub:"play",name:"Video Games",tag:"One more go, then dinner",items:["Mario Kart", "FIFA", "GoldenEye", "Tetris", "Pokemon Red and Blue", "Grand Theft Auto", "Call of Duty", "Sonic the Hedgehog", "Crash Bandicoot", "Minecraft", "Wii Sports", "Fortnite", "The Sims", "Tony Hawk's Pro Skater", "Spyro", "Snake on the Nokia", "Football Manager", "Super Mario 64", "Zelda: Ocarina of Time", "Tekken", "Street Fighter II", "SingStar", "Buzz! quiz", "Guitar Hero", "Worms", "Lemmings", "Animal Crossing", "Red Dead Redemption", "Pac-Man", "Space Invaders", "Angry Birds", "Brain Training", "Halo", "Rocket League", "Candy Crush", "Mario Party", "Pro Evolution Soccer", "Overcooked", "Fall Guys", "Theme Hospital", "RollerCoaster Tycoon"]},
+ {id:"saturday",group:"wild",sub:"screen",name:"Saturday Telly",tag:"Cartoons, Coco Pops and Noel's House Party",items:["SMTV Live", "Live & Kicking", "Noel's House Party", "Mr Blobby", "Rugrats", "The Den", "Byker Grove", "Fun House", "Teletubbies", "Pokemon", "Get Your Own Back", "Round the Twist", "The Queen's Nose", "Knightmare", "Grange Hill", "Dennis the Menace", "Bananaman", "Count Duckula", "Fireman Sam", "Postman Pat", "Bosco", "Zig and Zag", "Tiswas", "Going Live!", "CD:UK", "Hey Arnold!", "Saved by the Bell", "Sabrina the Teenage Witch", "The Animals of Farthing Wood", "Sooty", "Thunderbirds", "Fraggle Rock", "Dexter's Laboratory", "The Raccoons", "Brum", "Rosie and Jim", "Taz-Mania", "Recess", "Biker Mice from Mars", "The Wild Thornberrys"]},
+ {id:"chains",group:"wild",sub:"food",name:"Chain Restaurants",tag:"Loyalty card already in the wallet",items:["McDonald's", "KFC", "Wagamama", "Nando's", "Greggs", "Five Guys", "Pizza Express", "Burger King", "Wetherspoons", "Toby Carvery", "Domino's", "Subway", "Pizza Hut", "Frankie & Benny's", "Wimpy", "Supermac's", "TGI Fridays", "Harvester", "Bella Italia", "Zizzi", "Pret", "Leon", "Itsu", "Wingstop", "Taco Bell", "Wendy's", "Krispy Kreme", "Costa", "Starbucks", "Abrakebabra", "Ask Italian", "Prezzo", "Chiquito", "Beefeater", "Little Chef", "Yo! Sushi", "Gourmet Burger Kitchen", "Las Iguanas", "Hungry Horse", "Miller & Carter", "Tortilla"]},
+ {id:"sitcom",group:"wild",sub:"screen",name:"Sitcom Legends",tag:"Lovely jubbly",items:["Del Boy", "Father Ted", "David Brent", "Mrs Doyle", "Basil Fawlty", "Nessa", "Mark Corrigan", "Super Hans", "Jay Cartwright", "Sister Michael", "Jim Royle", "Victor Meldrew", "Hyacinth Bucket", "Trigger", "Rodney", "Blackadder", "Baldrick", "Father Dougal", "Father Jack", "Bernard Black", "Moss", "Uncle Bryn", "Pam Shipman", "Smithy", "Gareth Keenan", "Edina and Patsy", "Rab C Nesbitt", "Granda Joe", "Michelle Mallon", "Erin Quinn", "Mr Bean", "Frank Spencer", "Rigsby", "Arnold Rimmer", "Geraldine Granger", "Jim Trott", "Captain Mainwaring", "Dave Lister", "Jez", "Brian Potter"]},
+ {id:"groupchat",group:"wild",sub:"life",name:"The Group Chat",tag:"47 unread, all memes",items:["Four-minute voice note", "Left on read", "Thumbs up as a full reply", "The chat renamed again", "A meme from 2014", "Someone's baby photos", "Planning a night out for six months", "The person who only reacts", "Muted for a year", "Typing... then nothing", "Screenshot sent to the wrong chat", "Splitting the bill drama", "The Wordle scores", "Football banter at 2am", "A link nobody opens", "Mum replying with a full stop", "A poll nobody answers", "Happy birthday spam", "Deleted message suspicion", "A video too big to load", "Who's coming? Silence.", "GIF war", "The admin power trip", "Leaving and getting re-added", "Fantasy football gloating", "Ok.", "Holiday photos from the beach", "Bus delay updates", "The secret second group chat", "Sorry, just seen this", "Accidental group video call", "Pinned message nobody reads", "Are we still on for tonight?", "New group photo", "Old photos from 2009", "Live match reactions", "Replying to a message from last week", "Out-of-context screenshot", "Sticker spam", "Someone sharing their location"]},
+ {id:"warmers",group:"wild",sub:"food",name:"Winter Warmers",tag:"Big coat food",items:["Shepherd's pie", "Irish stew", "Stew with dumplings", "Bangers and mash", "Toad in the hole", "Cottage pie", "Steak and ale pie", "Leek and potato soup", "Chilli con carne", "Lasagne", "Mac and cheese", "Coddle", "Fish pie", "Lancashire hotpot", "Tomato soup and a cheese toastie", "Chicken curry", "Jacket potato", "Porridge", "Apple crumble and custard", "Bread and butter pudding", "Spotted dick", "Goulash", "Scouse", "Cawl", "Pot roast", "Minestrone", "Ramen", "Beef stroganoff", "Chicken pie", "Hot chocolate", "Sausage casserole", "Pea and ham soup", "Chicken noodle soup", "Corned beef hash", "Pie and mash", "Spaghetti Bolognese", "Cauliflower cheese", "Rice pudding", "Treacle sponge", "Beef and Guinness stew"]},
+ {id:"cocktails",group:"wild",sub:"food",name:"Cocktails",tag:"Two for one before 8pm",items:["Espresso martini", "Pornstar martini", "Mojito", "Margarita", "Pina colada", "Aperol spritz", "Negroni", "Cosmopolitan", "Long Island iced tea", "Sex on the Beach", "Old fashioned", "Daiquiri", "Bloody Mary", "Moscow mule", "Mai tai", "Tequila sunrise", "Caipirinha", "Whiskey sour", "Manhattan", "Dark 'n' Stormy", "French martini", "Hugo spritz", "Woo Woo", "Blue Lagoon", "Cuba libre", "Paloma", "Amaretto sour", "Singapore sling", "Zombie", "Gimlet", "Mudslide", "B52 shot", "Bramble", "Dry martini", "Tom Collins", "Rum punch", "Sangria", "Pisco sour", "Sidecar", "Sazerac"]},
+ {id:"cheese",group:"wild",sub:"food",name:"Cheeses",tag:"Crackers optional, chutney essential",items:["Mature Cheddar", "Brie", "Halloumi", "Mozzarella", "Parmesan", "Stilton", "Camembert", "Red Leicester", "Feta", "Wensleydale", "Babybel", "Cashel Blue", "Dubliner", "Gouda", "Burrata", "Goat's cheese", "Manchego", "Double Gloucester", "Edam", "Gorgonzola", "Smoked Applewood", "Comte", "Gruyere", "Emmental", "Port Salut", "Lancashire", "Cornish Yarg", "Ricotta", "Paneer", "Dairylea triangles", "Cheese strings", "Durrus", "Gubbeen", "Coolea", "Taleggio", "Roquefort", "Pecorino", "Jarlsberg", "Cottage cheese", "Laughing Cow"]},
+ {id:"worldfood",group:"wild",sub:"food",name:"World Food",tag:"Street food market, no queue too long",items:["Tacos", "Sushi", "Dim sum", "Gyoza", "Bao buns", "Burrito", "Shawarma", "Pho", "Jerk chicken", "Katsu curry", "Korean fried chicken", "Paella", "Falafel", "Banh mi", "Pizza napoletana", "Churros", "Bibimbap", "Pierogi", "Laksa", "Arancini", "Souvlaki", "Empanadas", "Masala dosa", "Poke bowl", "Birria tacos", "Currywurst", "Poutine", "Tapas", "Ceviche", "Nasi goreng", "Jollof rice", "Peking duck", "Pastel de nata", "Moussaka", "Tagine", "Khachapuri", "Pupusas", "Pretzel", "Gnocchi", "Okonomiyaki"]},
+ {id:"coffee",group:"wild",sub:"food",name:"Coffee Shop Order",tag:"Name spelt wrong on the cup",items:["Flat white", "Latte", "Cappuccino", "Americano", "Iced latte", "Oat latte", "Espresso", "Mocha", "Chai latte", "Hot chocolate", "Cortado", "Caramel macchiato", "Matcha latte", "Pumpkin spice latte", "Cold brew", "Frappuccino", "Iced americano", "Extra shot", "Gingerbread latte", "Piccolo", "Babyccino", "Affogato", "Decaf soy latte", "Almond croissant", "Pain au chocolat", "Cinnamon bun", "Banana bread", "Blueberry muffin", "Ham and cheese toastie", "Cookie the size of your face", "Vanilla latte", "Toffee nut latte", "Macchiato", "Turmeric latte", "Iced caramel latte", "Bacon roll", "Avocado toast", "Granola pot", "Fruit scone", "Caramel shortbread"]},
+ {id:"gameshows",group:"wild",sub:"screen",name:"Game Shows",tag:"Come on down",items:["Who Wants to Be a Millionaire?", "Deal or No Deal", "Family Fortunes", "Countdown", "Catchphrase", "The Crystal Maze", "Blankety Blank", "Bullseye", "Total Wipeout", "Supermarket Sweep", "The Weakest Link", "Wheel of Fortune", "Golden Balls", "Takeshi's Castle", "Mastermind", "Strike It Lucky", "Tipping Point", "The Price Is Right", "Blockbusters", "Bargain Hunt", "Ready Steady Cook", "The Cube", "Big Break", "University Challenge", "Fifteen to One", "Ninja Warrior UK", "Play Your Cards Right", "Winning Streak", "Don't Forget the Lyrics!", "The Wall", "The Generation Game", "3-2-1", "Fort Boyard", "Robot Wars", "Eggheads", "Mr and Mrs", "Going for Gold", "Telly Addicts", "Name That Tune", "The 1% Club"]},
+ {id:"franchises",group:"wild",sub:"screen",name:"Film Franchises",tag:"Box set marathon on the sofa",items:["Star Wars", "Harry Potter", "The Lord of the Rings", "James Bond", "Marvel", "Jurassic Park", "Toy Story", "Back to the Future", "Indiana Jones", "Fast & Furious", "Mission: Impossible", "Shrek", "The Godfather", "Pirates of the Caribbean", "Rocky", "The Matrix", "Alien", "Terminator", "The Dark Knight trilogy", "Spider-Man", "Bourne", "John Wick", "Despicable Me", "Paddington", "Ocean's", "Men in Black", "Ghostbusters", "The Hunger Games", "Twilight", "Mad Max", "Austin Powers", "Bridget Jones", "Planet of the Apes", "Transformers", "Die Hard", "Ice Age", "Madagascar", "Rush Hour", "Lethal Weapon", "Night at the Museum"]},
+ {id:"floorfillers",group:"wild",sub:"screen",name:"Floor Fillers",tag:"First dance done, now the real wedding",items:["Mr Brightside", "Don't Stop Me Now", "Dancing Queen", "Sweet Caroline", "September", "Valerie", "Come On Eileen", "Livin' on a Prayer", "I Wanna Dance with Somebody", "Uptown Funk", "Shout", "Hey Ya!", "Murder on the Dancefloor", "Angels", "Mr Blue Sky", "Galway Girl", "I'm Gonna Be (500 Miles)", "Total Eclipse of the Heart", "YMCA", "Cha Cha Slide", "Macarena", "Superstition", "Shut Up and Dance", "Dancing in the Moonlight", "Never Gonna Give You Up", "Rock DJ", "Africa", "Don't Stop Believin'", "Footloose", "Wonderwall", "Zombie", "Bohemian Rhapsody", "Proud Mary", "The Time Warp", "Gold", "Freed from Desire", "Crazy in Love", "Dancing on My Own", "Sex on Fire", "Hips Don't Lie", "One More Time"]},
+ {id:"cartoons",group:"wild",sub:"screen",name:"Cartoon Characters",tag:"Before school, bowl on your lap",items:["Homer Simpson", "Bugs Bunny", "Scooby-Doo", "SpongeBob SquarePants", "Tom and Jerry", "Bart Simpson", "Mickey Mouse", "Peppa Pig", "Bluey", "Pikachu", "Danger Mouse", "Fred Flintstone", "Garfield", "Snoopy", "Winnie the Pooh", "Daffy Duck", "Road Runner", "Popeye", "Peter Griffin", "Stewie Griffin", "Bob the Builder", "Dora the Explorer", "The Pink Panther", "Johnny Bravo", "The Powerpuff Girls", "Taz", "Ben 10", "Mr Benn", "Roobarb and Custard", "Captain Planet", "Inspector Gadget", "Shaun the Sheep", "Wile E. Coyote", "Thomas the Tank Engine", "Noddy", "Hey Duggee", "Paw Patrol", "Arthur", "Ren and Stimpy", "Rocko"]},
+ {id:"sports",group:"wild",sub:"play",name:"Sport on the Telly",tag:"Something on in the pub",items:["Football", "Darts", "Rugby", "Snooker", "Tennis", "Formula 1", "Boxing", "Golf", "Cricket", "Hurling", "Horse racing", "Gaelic football", "UFC", "Athletics", "Cycling", "NFL", "Swimming", "Gymnastics", "Diving", "Basketball", "Ice hockey", "Curling", "Sumo", "Rowing", "Bowls", "Table tennis", "Badminton", "Netball", "Greyhounds", "Sailing", "Squash", "Handball", "MotoGP", "Camogie", "Ski jumping", "Skateboarding", "Surfing", "Triathlon", "Fencing", "Archery"]},
+ {id:"worldcup",group:"wild",sub:"play",name:"World Cup Moments",tag:"Where were you when...",items:["Gazza's tears, 1990", "Geoff Hurst, 1966", "Maradona's Hand of God", "Maradona's solo goal v England", "Michael Owen v Argentina, 1998", "Packie Bonner's penalty save, 1990", "David O'Leary's winning penalty, 1990", "Ray Houghton v Italy, 1994", "Robbie Keane v Germany, 2002", "Zidane's headbutt", "Messi lifting it in 2022", "Mbappe's final hat-trick", "Germany 7-1 Brazil", "Beckham's red card, 1998", "Rooney's red card, 2006", "Lampard's ghost goal", "Southgate's waistcoat", "Pickford's shootout save, 2018", "Bergkamp v Argentina, 1998", "Iniesta in the 2010 final", "Roger Milla's corner flag dance", "Gordon Banks saves from Pele", "Van Persie's flying header", "Ronaldo's 2002 haircut", "Suarez's bite", "Tardelli's scream", "Schillaci's Golden Boot", "Harry Kane's Golden Boot, 2018", "James Rodriguez's volley", "Saipan", "Cameroon beat Argentina, 1990", "Rivaldo's play-acting", "Paul the Octopus", "Shakira's Waka Waka", "Vuvuzelas", "Pickles finds the trophy, 1966", "Beckham's penalty v Argentina, 2002", "Ronaldinho's free kick over Seaman", "Klose's record goal", "Neymar's rolling"]},
+ {id:"gym",group:"wild",sub:"play",name:"Gym Life",tag:"Leg day? Never heard of it",items:["Parkrun", "Leg day", "Mirror selfie", "Protein shake", "The grunter", "Spin class", "Couch to 5K", "January joiners", "Treadmill on max incline", "Sauna chat", "Never re-racking the weights", "Personal trainer", "Pre-workout", "Curling in the squat rack", "Headphones dying mid-set", "Paying for a gym you never go to", "Hyrox", "Yoga", "Kettlebells", "Protein bar", "The gym bag that smells", "Rowing machine", "Stairmaster", "Creatine", "Closing your watch rings", "Foam roller", "Cold plunge", "Phone call on the bike", "Battle ropes", "Gym crush", "Deadlift PB", "Pilates", "Zumba", "Boxercise", "CrossFit", "The 6am class", "Gym playlist", "Counting macros", "10,000 steps", "Protein pancakes"]},
+ {id:"phones",group:"wild",sub:"life",name:"Phones",tag:"Snake, ringtones and 160 characters",items:["Nokia 3310", "Original iPhone", "Motorola Razr", "BlackBerry", "Nokia 8210", "Sony Ericsson Walkman phone", "Nokia N95", "Samsung Galaxy S3", "iPhone 4", "Nokia 8110 banana phone", "Sony Ericsson K800i", "Nokia 5110", "Samsung flip phone", "LG Chocolate", "HTC Desire", "Nokia 6230", "Motorola StarTAC", "Nokia N-Gage", "Samsung Galaxy Note", "Google Pixel", "Nokia 1100", "Sidekick", "Palm Pilot", "Pager", "Alcatel One Touch", "Sony Ericsson T610", "Motorola Pebl", "Nokia Lumia", "Galaxy Z Flip", "A landline with a curly cord", "Payphone and a 20p", "Nokia 3210", "Nokia 6210", "Nokia N70", "iPhone 6", "iPhone X", "Samsung Galaxy S8", "Sony Xperia", "Nexus 5", "Ericsson T28"]},
+ {id:"schooltrips",group:"wild",sub:"life",name:"School Trips",tag:"Permission slip signed, packed lunch gone by 10",items:["Alton Towers", "The back seat of the coach", "Singing on the coach", "Packed lunch eaten by 10am", "The gift shop", "Residential trip", "The disco on the residential", "Thorpe Park", "Science Museum", "Natural History Museum", "The zoo", "Someone sick on the coach", "Teacher in jeans", "Head count at the services", "Disposable camera", "Pencil with a feather on top", "Fudge from the gift shop", "Buddy system", "Worksheet on a clipboard", "Farm visit", "Panto trip", "Swimming lessons", "French exchange", "Ski trip", "Fota Wildlife Park", "Tayto Park", "Dublin Zoo", "Cadbury World", "Chessington", "Legoland", "Losing someone at the services", "Warwick Castle", "The Tower of London", "Eden Project", "Kew Gardens", "Twycross Zoo", "Belfast Zoo", "Newgrange", "A Gaeltacht summer", "Duke of Edinburgh hike"]},
+ {id:"office",group:"wild",sub:"life",name:"Office Life",tag:"Could have been an email",items:["Free cake in the kitchen", "Payday", "Friday drinks", "Reply all", "You're on mute", "Out of office on", "Meeting that could have been an email", "The leaving do", "Someone stole my lunch", "Hot desking", "Birthday card collection", "Microwave queue", "Fire drill in the rain", "Printer jam", "Office dog", "Casual Friday", "Annual leave approved", "Team building day", "Coffee machine gossip", "The away day", "Performance review", "Christmas party gossip", "Standing desk", "Snack drawer", "Lanyard", "Desk plant", "Wellness Wednesday", "Working from home Monday", "Per my last email", "Let's take this offline", "Free pizza Friday", "Monday stand-up", "Lunch and learn", "Mystery Tupperware in the fridge", "The all-hands", "Charity bake sale", "Surprise calendar invite", "The kitchen rota", "Office karaoke", "The new starter"]},
+ {id:"airport",group:"wild",sub:"life",name:"The Airport",tag:"A pint at 6am is fine here",items:["Spoons pint at 6am", "Duty free perfume spritz", "Window seat", "Lounge access", "Gate change sprint", "Liquids in a clear bag", "Priority boarding", "Refreshing the departure board", "Big bag of sweets from WHSmith", "Neck pillow", "Delayed flight", "Pret at the airport", "Clapping when it lands", "Passport eGates", "Duty free gin", "Final call announcement", "The carousel wait", "Cabin bag sizer panic", "Holiday clothes in February", "Plane food", "Seatbelt sign ping", "Ryanair landing fanfare", "Lost luggage", "Bureau de change rates", "Taxi rank on arrival", "Fast track security", "Shoes off at security", "Watching planes from the window", "Overpriced bottle of water", "Your bag coming out first", "Moving walkway", "Arrivals hugs", "The pilot's announcement", "Turbulence", "Long-stay car park bus", "The airport hotel", "Flight tracker app", "Free whiskey tasting in duty free", "Boarding by group number", "Your passport photo"]},
+ {id:"flatshare",group:"wild",sub:"life",name:"The Flat Share",tag:"Your milk, my milk, our milk",items:["Passive-aggressive notes", "Labelled milk", "The washing up mountain", "Bins rota", "Heating wars", "The partner who basically lives here", "Fridge shelf politics", "Thin walls", "The landlord who never fixes anything", "Damp in the bathroom", "Getting the deposit back", "WiFi password on the fridge", "Shared Netflix", "Mouldy bread", "Parcels for old tenants", "The 3am party", "Toilet roll standoff", "The housemate you never see", "Who used my good frying pan?", "Shower hair", "Inspection day panic clean", "Oven nobody cleaned", "Dish rack Jenga", "Hoover nobody empties", "Rent day", "House group chat", "Council tax letter", "Spare room office", "Leaving drinks for a housemate", "The broken extractor fan", "Doorbell nobody answers", "Shoes in the hallway", "Recycling mountain", "Bike in the hallway", "Plant nobody waters", "Spare key under the mat", "Late-night toast smell", "Bathroom queue", "Borrowed phone charger", "Viewings for a new housemate"]},
+ {id:"superpowers",group:"wild",sub:"fun",name:"Superpowers",tag:"Choose wisely. The hangover one is tempting.",items:["Flight", "Teleportation", "Invisibility", "Time travel", "Never getting a hangover", "Mind reading", "Super speed", "Super strength", "Healing", "Speaking every language", "Stopping time", "Talking to animals", "Telekinesis", "Never needing sleep", "Shape-shifting", "Breathing underwater", "Photographic memory", "Controlling the weather", "Infinite phone battery", "Always finding a parking space", "X-ray vision", "Immortality", "Always knowing the pub quiz answer", "Turning traffic lights green", "Falling asleep instantly on planes", "Perfect pitch", "Never getting lost", "Cooking anything perfectly", "Being incredibly lucky", "Pausing real life like the telly", "Never feeling the cold", "Eating anything with no consequences", "Rewinding ten seconds", "Finding lost things instantly", "Never queueing", "Perfect hair every day", "Free Wi-Fi everywhere", "Muting people on trains", "Knowing every answer on The Chase", "Making the bus wait"]},
+ {id:"dreamjobs",group:"wild",sub:"fun",name:"Dream Jobs",tag:"What did you want to be when you were eight?",items:["Footballer", "Astronaut", "Rock star", "Pilot", "Vet", "Formula 1 driver", "Chocolate taster", "Video game tester", "Zookeeper", "Firefighter", "Spy", "DJ in Ibiza", "Travel writer", "Michelin-star chef", "Lifeguard on Bondi Beach", "Wildlife cameraman", "Dog walker", "Ski instructor", "Toy designer", "Hotel critic", "Match of the Day pundit", "Archaeologist", "Sommelier", "Netflix tagger", "Weather presenter", "Professional sleeper", "Tour guide", "Theme park ride tester", "Racing tipster", "Marine biologist", "Detective", "Football manager", "Ice cream van driver", "Lego designer", "Inventor", "Ballet dancer", "Teacher", "Racehorse trainer", "Pop star", "Astronomer"]},
+ {id:"animals",group:"wild",sub:"fun",name:"Animal Kingdom",tag:"In David Attenborough's voice, please",items:["Lion", "Elephant", "Penguin", "Dolphin", "Tiger", "Panda", "Otter", "Red panda", "Giraffe", "Koala", "Sloth", "Polar bear", "Gorilla", "Cheetah", "Owl", "Hedgehog", "Puffin", "Fox", "Kangaroo", "Meerkat", "Capybara", "Orca", "Octopus", "Wolf", "Golden eagle", "Seal", "Badger", "Flamingo", "Hippo", "Rhino", "Zebra", "Great white shark", "Quokka", "Brown bear", "Highland cow", "Red squirrel", "Peacock", "Axolotl", "Lemur", "Camel", "Jaguar"]}
 ];
 
 const ACCENTS=["#f6c445","#a9dceb","#ffa552","#f4a6c0","#b9f0d4","#e8d9b5"];
-const SLOTS=5, KEY="bigbidoff.xmas.v1", MUTEKEY="bigbidoff.mute", PCOL=["p1","p2"], DEFAULT_NAMES=["Team Red","Team Green"];
-const FORM_SWING=15, GOLD_BONUS=40, THRIFT_PER=5, PUNDIT_MIN=5, PUNDIT_MAX=30;
+const SLOTS=5, POT=20, KEY="bigbidoff.xmas.v2", MUTEKEY="bigbidoff.mute";
+const PCOL=["p1","p2","p3","p4"], DEFAULT_NAMES=["Team Red","Team Green","Team Gold","Team Frost"], LETTERS="ABCD";
+const FORM_SWING=15, GOLD_BONUS=40, THRIFT_PER=1, PUNDIT_MIN=5, PUNDIT_MAX=30;
 let S=null, undoStack=[], soldTimer=null, savedGame=null;
 const app=document.getElementById("app");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -397,16 +445,22 @@ const catById=id=>CATS.find(c=>c.id===id);
 const accOf=id=>ACCENTS[Math.max(0,CATS.findIndex(c=>c.id===id))%ACCENTS.length];
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function pickRandom(n,group){return shuffle(CATS.filter(c=>!group||c.group===group).map(c=>c.id)).slice(0,n)}
-const validGame=g=>!!(g&&g.screen&&Array.isArray(g.catIds)&&g.catIds.length&&g.catIds.every(id=>catById(id))&&Array.isArray(g.history)&&g.history.every(h=>catById(h.id)));
+const validGame=g=>!!(g&&g.screen&&Number.isInteger(g.n)&&g.n>=2&&g.n<=4&&Array.isArray(g.names)&&g.names.length===g.n&&Array.isArray(g.catIds)&&g.catIds.length&&g.catIds.every(id=>catById(id))&&Array.isArray(g.history)&&g.history.every(h=>catById(h.id)&&Array.isArray(h.pts)&&h.pts.length===g.n));
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function save(){try{if(S)localStorage.setItem(KEY,JSON.stringify(S));else localStorage.removeItem(KEY)}catch(e){}}
 function load(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
-let setup={budget:100,sel:new Set(pickRandom(8,"xmas")),names:DEFAULT_NAMES.slice(),shuffle:false};
+let setup={n:2,sel:new Set(pickRandom(8,"xmas")),names:DEFAULT_NAMES.slice(),shuffle:false};
 const nm=p=>S.names[p];
+const seats=()=>Array.from({length:S.n},(_,i)=>i);
 const full=p=>S.cat.squads[p].length>=SLOTS;
+const allFull=()=>seats().every(full);
 function maxBid(p){const c=S.cat;const left=SLOTS-c.squads[p].length;if(left<=0)return 0;return c.budgets[p]-(left-1)}
+function nextBidder(l,from){for(let k=1;k<S.n;k++){const p=(from+k)%S.n;if(p===l.holder||l.out.includes(p)||full(p)||maxBid(p)<=l.bid)continue;return p}return -1}
+function nextNominator(from){for(let k=1;k<=S.n;k++){const p=(from+k)%S.n;if(!full(p))return p}return -1}
 function snap(){undoStack.push(JSON.stringify(S));if(undoStack.length>80)undoStack.shift()}
 const fmtW=w=>Number.isInteger(w)?String(w):w.toFixed(1);
+const narrow=()=>{try{return window.matchMedia("(max-width:899px)").matches}catch(e){return false}};
+const listNames=ps=>ps.map(p=>nm(p)).join(ps.length>2?", ":" and ").replace(/, ([^,]*)$/," and $1");
 
 /* ---------- knitwear: Fair Isle bands and the knit ground, drawn once at load ---------- */
 (function knit(){
@@ -520,35 +574,52 @@ function scoreItem(cat,item){
 function recalc(h){
   const p=h.pundit,b=(p&&p.status==="done")?p.bonus:0,side=(p&&p.status==="done")?p.side:-1;
   h.pts=h.base.map((v,i)=>v+(i===side?b:0));
-  h.winner=h.pts[0]===h.pts[1]?-1:(h.pts[0]>h.pts[1]?0:1);
+  const top=Math.max(...h.pts);
+  h.winners=h.pts.map((v,i)=>v===top?i:-1).filter(i=>i>=0);
+  h.winner=h.winners.length===1?h.winners[0]:-1;
 }
+function tally(){
+  const n=S.n,wins=Array(n).fill(0),tot=Array(n).fill(0),gold=Array(n).fill(0);
+  S.history.forEach(h=>{
+    h.pts.forEach((v,p)=>{tot[p]+=v});
+    const ws=h.winners||[];ws.forEach(p=>{wins[p]+=1/ws.length});
+    h.breakdown.forEach((bd,p)=>bd.forEach(x=>{if(x.golden)gold[p]++}));
+  });
+  const order=seats().sort((a,b)=>(wins[b]-wins[a])||(tot[b]-tot[a]));
+  const champ=(n>1&&Math.abs(wins[order[0]]-wins[order[1]])<1e-9&&tot[order[0]]===tot[order[1]])?-1:order[0];
+  return {wins,tot,gold,champ,order};
+}
+const ordinal=i=>["1st","2nd","3rd","4th"][i]||((i+1)+"th");
 
 /* ---------- Santa's Verdict (Claude via the sample capability, the Elf on the Shelf as fallback) ---------- */
 let samplePromise=(window.claude&&typeof window.claude.use==="function")?Promise.resolve().then(()=>window.claude.use("sample")).catch(()=>null):Promise.resolve(null);
 let aiOff=false;
 const HIDE_CODES=["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"];
-const SANTA="You are Santa Claus, judging a two-player auction draft party game at a Christmas get-together in the UK and Ireland. Your voice is warm, jolly and cheeky, a little merry after a sherry at every house on the round.";
+const SANTA="You are Santa Claus, judging an auction draft party game at a Christmas get-together in the UK and Ireland. Your voice is warm, jolly and cheeky, a little merry after a sherry at every house on the round.";
 function punditPrompt(h){
   const cat=catById(h.id);
   const squad=p=>h.breakdown[p].map(x=>`${x.item} (paid ${x.price})`).join("; ");
+  const letters=LETTERS.slice(0,S.n).split("");
   return `${SANTA}
-Category: "${cat.name}" (${cat.tag}). Each player bought FIVE items at auction with the same budget of ${S.budget} quid.
-Decide which five make the better COMBINATION as a set: how well they go together, balance, taste, festive spirit, bragging rights, value for money, brilliant or terrible pairings. You are judging the collection, not single items.
-Player A, "${nm(0)}": ${squad(0)}.
-Player B, "${nm(1)}": ${squad(1)}.
+Category: "${cat.name}" (${cat.tag}). Each of the ${S.n} players bought FIVE items at auction with the same budget of ${POT} quid.
+Decide whose five make the best COMBINATION as a set: how well they go together, balance, taste, festive spirit, bragging rights, value for money, brilliant or terrible pairings. You are judging the collection, not single items.
+${seats().map(p=>`Player ${letters[p]}, "${nm(p)}": ${squad(p)}.`).join("\n")}
 Reply with only JSON like {"winner":"A","bonus":18,"headline":"max eight words","reason":"two or three punchy sentences, under 60 words, UK English, name specific items, no swearing, no mention of points or scores"}.
-"winner" is "A" or "B". "bonus" is an integer from ${PUNDIT_MIN} to ${PUNDIT_MAX}: how decisively the winning set beats the other.`;
+"winner" is one of ${letters.map(x=>'"'+x+'"').join(", ")}. "bonus" is an integer from ${PUNDIT_MIN} to ${PUNDIT_MAX}: how decisively the winning set beats the others.`;
 }
 function localPundit(h){
-  const side=[0,1].map(p=>{const bd=h.breakdown[p];const avg=bd.reduce((a,x)=>a+x.base,0)/bd.length;const barg=bd.filter(x=>x.price<=2).length;const gold=bd.some(x=>x.golden);const top=bd.slice().sort((a,b)=>b.base-a.base);const pricey=bd.slice().sort((a,b)=>b.price-a.price)[0];return {avg,barg,gold,top,pricey}});
+  const side=seats().map(p=>{const bd=h.breakdown[p];const avg=bd.reduce((a,x)=>a+x.base,0)/bd.length;const barg=bd.filter(x=>x.price<=1).length;const gold=bd.some(x=>x.golden);const top=bd.slice().sort((a,b)=>b.base-a.base);const pricey=bd.slice().sort((a,b)=>b.price-a.price)[0];return {avg,barg,gold,top,pricey}});
   const sc=side.map(s=>s.avg/4+s.barg*3+(s.gold?4:0));
-  const w=sc[0]>=sc[1]?0:1,l=1-w,W=side[w],L=side[l],wn=nm(w),ln=nm(l),cat=catById(h.id).name;
-  const bonus=Math.max(PUNDIT_MIN,Math.min(PUNDIT_MAX,Math.round(PUNDIT_MIN+Math.abs(sc[0]-sc[1])*1.5)));
+  let w=0;sc.forEach((v,i)=>{if(v>sc[w])w=i});
+  let l=w===0?1:0;sc.forEach((v,i)=>{if(i!==w&&v<sc[l])l=i});
+  const W=side[w],L=side[l],wn=nm(w),ln=nm(l),cat=catById(h.id).name;
+  const second=Math.max(...sc.filter((_,i)=>i!==w));
+  const bonus=Math.max(PUNDIT_MIN,Math.min(PUNDIT_MAX,Math.round(PUNDIT_MIN+Math.abs(sc[w]-second)*1.5)));
   const T=[
     {h:`${wn} made the nice list`,r:`${W.top[0].item} next to ${W.top[1].item} is a proper ${cat} haul. ${ln} paid ${L.pricey.price} for ${L.pricey.item}, and the Elf has reported that straight to the North Pole.`},
     {h:"Tidy work under the tree",r:`${wn}'s five actually belong together: ${W.top[0].item}, ${W.top[1].item}, ${W.top[2].item}. ${ln} has ${L.top[0].item} doing all the work while ${L.top[L.top.length-1].item} hides behind the sofa.`},
     {h:"Value and festive vibes",r:`${wn} picked up ${W.barg} bargain${W.barg===1?"":"s"} and still landed ${W.top[0].item}. That is Boxing Day sales energy. ${ln} went big on ${L.pricey.item} and the receipt is the only thing that sparkles.`},
-    {h:`${ln} nearly had it`,r:`${L.top[0].item} is a cracking opener, but a set is five things and ${wn}'s five actually talk to each other. ${W.top[0].item} and ${W.top[2].item} in the same stocking is a flex.`}
+    {h:`${ln} never stood a chance`,r:`${L.top[0].item} is a cracking opener, but a set is five things and ${wn}'s five actually talk to each other. ${W.top[0].item} and ${W.top[2].item} in the same stocking is a flex.`}
   ];
   const t=T[rnd(0,T.length-1)];
   return {side:w,bonus,headline:t.h,reason:t.r};
@@ -565,7 +636,7 @@ async function runPundit(h,forceHouse){
     const out=await sample.json(punditPrompt(h),{modelTier:"quick"});
     const hh=cur();if(!hh)return;
     const o=(out&&typeof out==="object")?out:{};
-    const side=String(o.winner||"A").trim().toUpperCase().startsWith("B")?1:0;
+    let side=LETTERS.indexOf(String(o.winner||"A").trim().toUpperCase().charAt(0));if(side<0||side>=S.n)side=0;
     const bonus=Math.max(PUNDIT_MIN,Math.min(PUNDIT_MAX,Math.round(Number(o.bonus))||15));
     applyPundit(hh,{side,bonus,headline:String(o.headline||"Santa has spoken").slice(0,90),reason:String(o.reason||"").slice(0,420)},"ai");
   }catch(e){
@@ -578,10 +649,10 @@ async function runPundit(h,forceHouse){
   afterPundit();
 }
 function closingPrompt(t){
-  const lines=S.history.map(h=>`${catById(h.id).name}: ${nm(0)} ${h.pts[0]} v ${nm(1)} ${h.pts[1]}${h.winner<0?" (shared)":", won by "+nm(h.winner)}${h.pundit&&h.pundit.status==="done"?`; Santa said "${h.pundit.headline}"`:""}`).join("\n");
+  const lines=S.history.map(h=>`${catById(h.id).name}: ${seats().map(p=>`${nm(p)} ${h.pts[p]}`).join(", ")}${h.winner<0?" (shared)":", won by "+nm(h.winner)}${h.pundit&&h.pundit.status==="done"?`; Santa said "${h.pundit.headline}"`:""}`).join("\n");
   const champ=t.champ<0?"a dead heat":nm(t.champ);
-  return `${SANTA} You are closing the game.
-Final result: ${champ}. Categories won: ${nm(0)} ${fmtW(t.wins[0])}, ${nm(1)} ${fmtW(t.wins[1])}. Total points: ${nm(0)} ${t.tot[0]}, ${nm(1)} ${t.tot[1]}.
+  return `${SANTA} You are closing the game for ${S.n} players.
+Final result: ${champ}. Categories won: ${seats().map(p=>`${nm(p)} ${fmtW(t.wins[p])}`).join(", ")}. Total points: ${seats().map(p=>`${nm(p)} ${t.tot[p]}`).join(", ")}.
 Category by category:
 ${lines}
 Reply with only JSON like {"headline":"max eight words naming the winner","statement":"three sentences, under 70 words, UK English, explain why the winner's choices across the game earned it, with one gentle dig at the runner-up, no swearing"}.`;
@@ -591,7 +662,7 @@ async function runClosing(){
   S.closing={status:"pending"};save();
   const sample=aiOff?null:await samplePromise;
   if(!S||S.screen!=="final")return;
-  const house=()=>{const c=t.champ;const head=c<0?"Honours even, somehow":`${nm(c)} is Christmas Number One`;const st=c<0?`Two players, ${S.history.length} categories, and not a sprout between them. Settle it the Christmas way: the last purple one goes to whoever wins charades.`:`${nm(c)} read the room category after category and bought sets that actually belong together. ${nm(1-c)} had moments, mostly expensive ones. The Elf has seen everything and says get the Baileys out.`;S.closing={status:"done",headline:head,statement:st,source:"house"}};
+  const house=()=>{const c=t.champ,ru=t.order[1];const head=c<0?"Honours even, somehow":`${nm(c)} is Christmas Number One`;const st=c<0?`${S.n} players, ${S.history.length} categories, and not a sprout between the top two. Settle it the Christmas way: the last purple one goes to whoever wins charades.`:`${nm(c)} read the room category after category and bought sets that actually belong together. ${nm(ru)} had moments, mostly expensive ones. The Elf has seen everything and says get the Baileys out.`;S.closing={status:"done",headline:head,statement:st,source:"house"}};
   if(!sample){house();save();render();return}
   try{
     const o=await sample.json(closingPrompt(t),{modelTier:"quick"});
@@ -610,23 +681,24 @@ async function runClosing(){
 function newGame(){
   const ids=CATS.map(c=>c.id).filter(id=>setup.sel.has(id));
   if(!ids.length)return;
-  const names=setup.names.map((n,i)=>(n||"").trim()||DEFAULT_NAMES[i]);
-  S={screen:"draft",names,budget:setup.budget,catIds:setup.shuffle?shuffle(ids.slice()):ids,catIndex:0,history:[],firstNom:Math.random()<.5?0:1,cat:null,ui:{},closing:null};
+  const n=setup.n;
+  const names=setup.names.slice(0,n).map((x,i)=>(x||"").trim()||DEFAULT_NAMES[i]);
+  S={screen:"draft",n,names,catIds:setup.shuffle?shuffle(ids.slice()):ids,catIndex:0,history:[],firstNom:rnd(0,n-1),cat:null,ui:{},closing:null};
   undoStack=[];
   startCategory();
+  S.ui.top=true;
   SFX.play("start");
   render();
 }
 function startCategory(){
   const c=catById(S.catIds[S.catIndex]);
   const form={};c.items.forEach(it=>{form[it]=rnd(-FORM_SWING,FORM_SWING)});
-  S.cat={id:c.id,budgets:[S.budget,S.budget],squads:[[],[]],pool:shuffle(c.items.slice()),nominator:S.firstNom,lot:null,lotNo:0,log:[],form,golden:c.items[rnd(0,c.items.length-1)]};
-  S.firstNom=1-S.firstNom;
-  S.ui={};
+  S.cat={id:c.id,budgets:seats().map(()=>POT),squads:seats().map(()=>[]),pool:shuffle(c.items.slice()),nominator:S.firstNom,lot:null,lotNo:0,log:[],form,golden:c.items[rnd(0,c.items.length-1)]};
+  S.firstNom=(S.firstNom+1)%S.n;
+  S.ui={toAuction:true};
 }
 function err(msg){const e=document.getElementById("err");if(e){e.textContent=msg;e.hidden=false}}
 function bidValue(){const i=document.getElementById("bidInput");return i?parseInt(i.value,10):NaN}
-function checkOpposition(){const l=S.cat.lot;l.unopposed=full(l.turn)||maxBid(l.turn)<=l.bid}
 function nominate(){
   const c=S.cat,n=c.nominator,item=S.ui.pick,v=bidValue(),mx=maxBid(n);
   if(!item)return err("Pick something from the pool first.");
@@ -634,9 +706,9 @@ function nominate(){
   if(v>mx)return err(nm(n)+" can open with "+mx+" at most. You need 1 quid back for every empty slot.");
   snap();
   c.lotNo++;
-  c.lot={item,bid:v,holder:n,turn:1-n,bids:[{p:n,v}]};
-  S.ui.pick=null;
-  checkOpposition();
+  c.lot={item,bid:v,holder:n,turn:-1,out:[],bids:[{p:n,v}]};
+  c.lot.turn=nextBidder(c.lot,n);
+  S.ui.pick=null;S.ui.toAuction=true;
   SFX.play("bid");
   render();
 }
@@ -645,10 +717,19 @@ function raise(){
   if(!Number.isInteger(v)||v<=l.bid)return err("A raise has to beat "+l.bid+".");
   if(v>mx)return err(nm(t)+" can go to "+mx+" at most right now.");
   snap();
-  l.bid=v;l.holder=t;l.turn=1-t;l.bids.push({p:t,v});
-  checkOpposition();
+  l.bid=v;l.holder=t;l.bids.push({p:t,v});
+  l.turn=nextBidder(l,t);
+  S.ui.toAuction=true;
   SFX.play("bid");
   render();
+}
+function pass(){
+  const l=S.cat.lot,t=l.turn;
+  snap();
+  l.out.push(t);l.bids.push({p:t,out:true});
+  l.turn=nextBidder(l,t);
+  SFX.play("pass");
+  if(l.turn<0)sell();else{S.ui.toAuction=true;render()}
 }
 function sell(){
   const c=S.cat,l=c.lot,w=l.holder;
@@ -658,11 +739,18 @@ function sell(){
   c.log.push({item:l.item,price:l.bid,winner:w,bids:l.bids});
   S.ui.sold={item:l.item,price:l.bid,winner:w};
   c.lot=null;
-  let n=1-c.nominator;if(full(n))n=1-n;c.nominator=n;
+  c.nominator=nextNominator(c.nominator);
   SFX.play("sold");
   render();
   clearTimeout(soldTimer);
-  soldTimer=setTimeout(()=>{S.ui.sold=null;if(full(0)&&full(1))finishCategory();render()},1500);
+  soldTimer=setTimeout(closeSold,1600);
+}
+function closeSold(){
+  clearTimeout(soldTimer);
+  if(!S||!S.ui.sold)return;
+  S.ui.sold=null;S.ui.toAuction=true;
+  if(allFull())finishCategory();
+  render();
 }
 function finishCategory(){
   const c=S.cat;
@@ -670,17 +758,17 @@ function finishCategory(){
   const thrift=c.budgets.map(b=>Math.floor(b/THRIFT_PER));
   const base=breakdown.map((bd,p)=>bd.reduce((a,x)=>a+x.score,0)+thrift[p]);
   let missed=null;c.pool.forEach(it=>{const s=scoreItem(c,it);if(!missed||s.score>missed.score)missed=s});
-  const h={id:c.id,breakdown,left:c.budgets.slice(),thrift,base,pts:base.slice(),winner:-1,missed,golden:c.golden,pundit:null};
+  const h={id:c.id,breakdown,left:c.budgets.slice(),thrift,base,pts:base.slice(),winners:[],winner:-1,missed,golden:c.golden,pundit:null};
   recalc(h);
   S.history.push(h);
   S.screen="catdone";
-  S.ui={};
+  S.ui={top:true};
   runPundit(h);
 }
 function nextCategory(){
   S.catIndex++;
-  if(S.catIndex>=S.catIds.length){S.screen="final";S.ui={};SFX.play("champ");runClosing()}
-  else{startCategory();S.screen="draft";SFX.play("start")}
+  if(S.catIndex>=S.catIds.length){S.screen="final";S.ui={top:true};SFX.play("champ");runClosing()}
+  else{startCategory();S.screen="draft";S.ui.top=true;SFX.play("start")}
   render();
 }
 function undo(){
@@ -689,18 +777,6 @@ function undo(){
   S=JSON.parse(undoStack.pop());S.ui=S.ui||{};S.ui.sold=null;
   SFX.play("pass");
   render();
-}
-function tally(){
-  const wins=[0,0],tot=[0,0],gold=[0,0];
-  S.history.forEach(h=>{
-    tot[0]+=h.pts[0];tot[1]+=h.pts[1];
-    if(h.winner<0){wins[0]+=.5;wins[1]+=.5}else wins[h.winner]++;
-    h.breakdown.forEach((bd,p)=>bd.forEach(x=>{if(x.golden)gold[p]++}));
-  });
-  let champ=-1;
-  if(wins[0]!==wins[1])champ=wins[0]>wins[1]?0:1;
-  else if(tot[0]!==tot[1])champ=tot[0]>tot[1]?0:1;
-  return {wins,tot,gold,champ};
 }
 
 /* ---------- rendering ---------- */
@@ -714,8 +790,16 @@ function render(){
   else html=renderFinal();
   app.classList.toggle("revealed",wasRevealed);
   app.innerHTML=html;
+  if(S&&S.ui){
+    if(S.ui.top){S.ui.top=false;S.ui.toAuction=false;window.scrollTo(0,0)}
+    else if(S.ui.toAuction){
+      S.ui.toAuction=false;
+      const a=app.querySelector(".auction");
+      if(a&&narrow()){const r=a.getBoundingClientRect();if(r.top<0||r.top>window.innerHeight*.55)a.scrollIntoView({block:"start"})}
+    }
+  }
   const bi=document.getElementById("bidInput");
-  if(bi&&window.matchMedia("(min-width:900px)").matches)bi.focus({preventScroll:true});
+  if(bi&&!narrow())bi.focus({preventScroll:true});
   if(S&&S.screen==="catdone"&&!wasRevealed){
     S.ui.revealed=true;
     const h=S.history[S.history.length-1];
@@ -729,25 +813,24 @@ function renderSetup(){
   const xmas=CATS.filter(c=>c.group==="xmas"),wild=CATS.filter(c=>c.group==="wild");
   const SUBS=[["food","Food & Drink"],["screen","Telly, Film & Music"],["play","Sport & Games"],["life","Everyday Life"],["fun","Just for Fun"]];
   const catBtn=c=>`<button class="cat ${setup.sel.has(c.id)?"on":"off"}" style="--catacc:${accOf(c.id)}" data-action="togglecat" data-id="${c.id}" aria-pressed="${setup.sel.has(c.id)}"><span class="cn">${esc(c.name)}</span><span class="ct">${esc(c.tag)}</span><span class="cc">${c.items.length} in the pool</span></button>`;
+  const mins=Math.max(5,Math.round(n*setup.n*3));
   return `
   <header class="hero">
-    <div class="stickers"><span class="sticker">Two players</span><span class="sticker redbg">Christmas Edition</span><span class="sticker greenbg">${CATS.length} categories</span></div>
+    <div class="stickers"><span class="sticker">2 to 4 players</span><span class="sticker redbg">Christmas Edition</span><span class="sticker greenbg">${CATS.length} categories</span></div>
     <h1 class="title"><span class="t1">Big</span><span class="t2">Bid</span><span class="t3">Off</span></h1>
     <div class="fairisle" aria-hidden="true"></div>
-    <p class="lede">The auction draft for the things that matter at Christmas. Films. Stocking fillers. The panto. Every category you both get the <b>same pot of quid</b>. Outbid each other for five picks each, then the Nation's Verdict and Santa decide who actually won. Need a break from the tinsel? There are ${wild.length} wildcard categories too.</p>
+    <p class="lede">The auction draft for the things that matter at Christmas. Films. Stocking fillers. The panto. Every category, everyone gets the <b>same ${POT} quid</b>. Outbid each other for five picks each, then the Nation's Verdict and Santa decide who actually won. Need a break from the tinsel? There are ${wild.length} wildcard categories too.</p>
     <div class="herotools">${muteBtn("ghost")}</div>
   </header>
   <div class="setup">
-    ${savedGame?`<div class="resume"><span class="sticker goldbg">Saved game</span><span>You have a game on the go: <b>${esc(savedGame.names[0])}</b> v <b>${esc(savedGame.names[1])}</b>, category ${Math.min(savedGame.catIndex+1,savedGame.catIds.length)} of ${savedGame.catIds.length}.</span><button class="btn frost" data-action="resume">Carry on</button></div>`:""}
+    ${savedGame?`<div class="resume"><span class="sticker goldbg">Saved game</span><span>You have a ${savedGame.n}-player game on the go: <b>${savedGame.names.map(esc).join("</b> v <b>")}</b>, category ${Math.min(savedGame.catIndex+1,savedGame.catIds.length)} of ${savedGame.catIds.length}.</span><button class="btn frost" data-action="resume">Carry on</button></div>`:""}
     <section class="panel" style="--acc:var(--berry)">
+      <h2>How many players?</h2>
+      <div class="choices">${[2,3,4].map(k=>`<button class="btn ${setup.n===k?"on":""}" data-action="players" data-v="${k}" aria-pressed="${setup.n===k}">${k} players</button>`).join("")}</div>
       <h2>Who's bidding?</h2>
-      <div class="names">
-        <label class="field p1"><span>Player one</span><input id="p1name" data-name="0" maxlength="18" placeholder="Team Red" value="${esc(setup.names[0])}"></label>
-        <label class="field p2"><span>Player two</span><input id="p2name" data-name="1" maxlength="18" placeholder="Team Green" value="${esc(setup.names[1])}"></label>
-      </div>
-      <h2>Pot per category <small>quid, resets every round</small></h2>
-      <div class="choices">${[50,100,150,200].map(b=>`<button class="btn ${setup.budget===b?"on":""}" data-action="budget" data-v="${b}">${b}</button>`).join("")}</div>
-      <h2>Categories <small>${n} picked, roughly ${Math.max(5,Math.round(n*6))} minutes</small></h2>
+      <div class="names">${Array.from({length:setup.n},(_,i)=>`<label class="field ${PCOL[i]}"><span>Player ${i+1}</span><input id="p${i+1}name" data-name="${i}" maxlength="18" autocomplete="off" placeholder="${DEFAULT_NAMES[i]}" value="${esc(setup.names[i])}"></label>`).join("")}</div>
+      <p class="potnote"><span class="coinbig">${POT}</span><span>quid each, every category. It resets at the start of the next one, so spend it.</span></p>
+      <h2>Categories <small>${n} picked, roughly ${mins} minutes</small></h2>
       <div class="toolrow">
         <button class="btn sm" data-action="rand" data-n="6">Random 6</button>
         <button class="btn sm" data-action="rand" data-n="8">Random 8</button>
@@ -771,9 +854,9 @@ function renderSetup(){
     <section class="panel rules" style="--acc:var(--p2)">
       <h2>How it works</h2>
       <ol>
-        <li><b>Fresh pot each category</b>Same budget both sides. Nothing carries over.</li>
+        <li><b>Same pot for everyone</b>Everyone gets ${POT} quid per category. Nothing carries over.</li>
         <li><b>Take turns nominating</b>Pick anything from the pool and name an opening bid of 1 or more.</li>
-        <li><b>Raise or pass</b>Back and forth until someone passes. The last bidder pays their bid and keeps the item.</li>
+        <li><b>Raise or pass</b>Bidding goes round the table. Pass and you're out of that lot. The last bidder standing pays and keeps it.</li>
         <li><b>Five each, then it closes</b>You always keep 1 quid back per empty slot, so you can never get stuck.</li>
       </ol>
       <h2>How the game picks a winner</h2>
@@ -781,8 +864,8 @@ function renderSetup(){
         <div><b>The Nation's Verdict</b><span>Every item has a secret score out of 100. The icons score high. The forgettable stuff does not. Revealed when the category closes.</span></div>
         <div><b>Form</b><span>Each game, every item gets a random swing of up to ${FORM_SWING} either way. Nobody can memorise the answers.</span></div>
         <div><b>The Sixpence</b><span>Like the coin in the Christmas pudding, one item per category secretly hides the sixpence. It's worth +${GOLD_BONUS}. Could be anything. Even the coleslaw.</span></div>
-        <div><b>Thrift</b><span>Every ${THRIFT_PER} quid you have left at the close is worth 1 point. Overpaying has a price.</span></div>
-        <div><b>Santa's Verdict</b><span>After the scores, Santa checks both sets of five as a combination and gives ${PUNDIT_MIN} to ${PUNDIT_MAX} Nice List points to the better set, with reasons. In this version Santa's busy, so the Elf on the Shelf does the judging.</span></div>
+        <div><b>Thrift</b><span>Every quid you have left at the close is worth 1 point. Overpaying has a price.</span></div>
+        <div><b>Santa's Verdict</b><span>After the scores, Santa checks every set of five as a combination and gives ${PUNDIT_MIN} to ${PUNDIT_MAX} Nice List points to the best one, with reasons. In this version Santa's busy, so the Elf on the Shelf does the judging.</span></div>
         <div><b>Winning</b><span>Highest total takes the category. Most categories wins the game and the title of Christmas Number One. Level on categories? Total points decides.</span></div>
       </div>
     </section>
@@ -800,81 +883,91 @@ function crumbs(){
 function runningScore(){
   if(!S.history.length)return "";
   const t=tally();
-  return `<div class="running"><b class="p1">${esc(nm(0))} ${fmtW(t.wins[0])}</b><span>v</span><b class="p2">${esc(nm(1))} ${fmtW(t.wins[1])}</b></div>`;
+  return `<div class="running">${seats().map(p=>`<b class="${PCOL[p]}">${esc(nm(p))} ${fmtW(t.wins[p])}</b>`).join("")}</div>`;
 }
 function topbar(withUndo){
   return `<div class="top"><div class="brand">Big Bid Off</div><div class="crumbs">${crumbs()}</div>${runningScore()}<div class="tools">${muteBtn("ghost")}${withUndo?`<button class="btn sm ghost" data-action="undo" ${undoStack.length?"":"disabled"}>Undo</button>`:""}</div></div>`;
 }
 
+function activeSeat(){const c=S.cat,l=c.lot;return l?(l.turn<0?l.holder:l.turn):c.nominator}
 function renderDraft(){
-  const c=S.cat,cat=catById(c.id),acc=accOf(c.id),l=c.lot;
-  const who=l?(l.unopposed?l.holder:l.turn):c.nominator;
+  const c=S.cat,cat=catById(c.id),acc=accOf(c.id),l=c.lot,who=activeSeat();
   return `
   ${topbar(true)}
   <section class="catbanner" style="--acc:${acc}">
     <div class="eyebrow"><span class="pill">${cat.group==="xmas"?"Christmas":"Wildcard"}</span>Category ${S.catIndex+1} of ${S.catIds.length}</div>
     <h2 class="catname">${esc(cat.name)}</h2>
     <p class="tag">${esc(cat.tag)}</p>
-    <div class="lotmeta">Lot <b>${c.lotNo+(l?0:1)}</b> of ${SLOTS*2} &middot; <b>${c.pool.length}</b> left in the pool &middot; scores revealed at the close</div>
+    <div class="lotmeta">Lot <b>${c.lotNo+(l?0:1)}</b> of ${SLOTS*S.n} &middot; <b>${c.pool.length}</b> left in the pool<span class="wide"> &middot; scores revealed at the close</span></div>
   </section>
+  <div class="strip" style="--n:${S.n}">${seats().map(p=>renderChip(p,who===p)).join("")}</div>
   <div class="stage">
-    ${renderPlayer(0,who===0)}
-    <main class="auction panel" style="--acc:${acc}">${l?renderBidding():renderNominate()}</main>
-    ${renderPlayer(1,who===1)}
+    <main class="auction panel" style="--acc:${acc}">${l?renderBidding():c.nominator<0?`<div class="ahead"><span class="sticker">All stockings full</span><h3>That's the lot</h3><p>Scores coming up.</p></div>`:renderNominate()}</main>
+    <h3 class="stockhead">Stockings so far</h3>
+    <div class="rail l">${seats().filter(p=>p%2===0).map(p=>renderPlayer(p,who===p)).join("")}</div>
+    <div class="rail r">${seats().filter(p=>p%2===1).map(p=>renderPlayer(p,who===p)).join("")}</div>
   </div>
   ${S.ui.sold?renderSold():""}`;
 }
+function isOut(p){const l=S.cat.lot;return !!(l&&l.out.includes(p))}
+function renderChip(p,active){
+  const c=S.cat,sq=c.squads[p];
+  return `<div class="pchip ${PCOL[p]} ${active?"active":""} ${isOut(p)||full(p)?"out":""}">${active?`<span class="go">Go</span>`:""}<span class="pn">${esc(nm(p))}</span><span class="pm money">${c.budgets[p]}<small>quid</small></span><span class="pp">${Array.from({length:SLOTS},(_,i)=>`<i class="${i<sq.length?"on":""}"></i>`).join("")}</span></div>`;
+}
 function renderPlayer(p,active){
-  const c=S.cat,sq=c.squads[p],isFull=full(p);
-  return `<aside class="panel player ${PCOL[p]} ${active?"active":""}">
+  const c=S.cat,sq=c.squads[p],isFull=full(p),out=isOut(p);
+  return `<aside class="panel player ${PCOL[p]} ${active?"active":""} ${out?"out":""}">
     ${active?`<span class="sticker go">Your go</span>`:""}
     <div class="ph">${esc(nm(p))}</div>
     <div class="pb">
       <div class="budget"><span class="money">${c.budgets[p]}</span><span class="unit">quid left</span></div>
       <div class="pips" aria-label="${sq.length} of ${SLOTS} slots filled">${Array.from({length:SLOTS},(_,i)=>`<span class="${i<sq.length?"on":""}"></span>`).join("")}</div>
-      <p class="maxnote">${isFull?"Stocking full. Sit back.":`Can bid up to <b>${maxBid(p)}</b>`}</p>
+      <p class="maxnote">${isFull?"Stocking full. Sit back.":out?"Out of this lot.":`Can bid up to <b>${maxBid(p)}</b>`}</p>
       <ol class="squad">${sq.map(s=>`<li><span>${esc(s.item)}</span><b class="money">${s.price}</b></li>`).join("")}${sq.length?"":`<li class="empty">Nothing won yet</li>`}</ol>
     </div>
   </aside>`;
 }
+function quickBtns(mx){return `<div class="quick"><button data-action="quick" data-d="-1" aria-label="Lower by 1">-1</button><button data-action="quick" data-d="1">+1</button><button data-action="quick" data-d="2">+2</button><button data-action="quick" data-d="5">+5</button><button data-action="quick" data-d="max">Max ${mx}</button></div>`}
 function renderNominate(){
   const c=S.cat,n=c.nominator,mx=maxBid(n),pick=S.ui.pick;
+  const others=seats().filter(p=>p!==n&&!full(p));
   return `
   <div class="ahead">
     <span class="sticker">Nominate</span>
     <h3><span class="who ${PCOL[n]}">${esc(nm(n))}</span>, you're up</h3>
-    <p>Pick anything from the pool and name an opening bid. ${esc(nm(1-n))} then raises or passes.</p>
+    <p>Pick something from the pool and name an opening bid.<span class="wide">${others.length?` Then it goes round the table: ${esc(listNames(others))} can raise or pass.`:" Everyone else is full, so it's yours at whatever you bid."}</span></p>
   </div>
   <div class="pool">${c.pool.map(it=>`<button type="button" class="${pick===it?"sel":""}" data-action="pick" data-item="${esc(it)}">${esc(it)}</button>`).join("")}</div>
-  <div class="bidbox">
-    <div class="picked ${pick?"":"none"}">${pick?esc(pick):"Nothing picked yet"}</div>
+  <div class="bidbox dock">
+    <div class="picked ${pick?"":"none"}">${pick?esc(pick):"Tap something in the pool"}</div>
     <label class="numlab" for="bidInput">Opening bid</label>
-    <input id="bidInput" class="num" type="number" inputmode="numeric" min="1" max="${mx}" value="1">
-    <div class="quick"><button data-action="quick" data-d="1">+1</button><button data-action="quick" data-d="5">+5</button><button data-action="quick" data-d="10">+10</button><button data-action="quick" data-d="max">Max ${mx}</button></div>
-    <button id="primaryBtn" class="btn acc" data-action="nominate">Put it up</button>
-  </div>
-  <p id="err" class="err" hidden></p>`;
+    <input id="bidInput" class="num" type="number" inputmode="numeric" pattern="[0-9]*" min="1" max="${mx}" value="1">
+    ${quickBtns(mx)}
+    <button id="primaryBtn" class="btn acc" data-action="nominate" ${pick?"":"disabled"}>Put it up</button>
+    <p id="err" class="err" hidden></p>
+  </div>`;
 }
 function renderBidding(){
-  const c=S.cat,l=c.lot,t=l.turn,h=l.holder,mx=maxBid(t);
-  const hist=l.bids.map((b,i)=>`${i?'<span class="arrow">&rarr;</span>':""}<span class="chip ${PCOL[b.p]}">${esc(nm(b.p))} ${b.v}</span>`).join("");
+  const c=S.cat,l=c.lot,t=l.turn,h=l.holder;
+  const hist=l.bids.map((b,i)=>`${i?'<span class="arrow">&rarr;</span>':""}${b.out?`<span class="chip out">${esc(nm(b.p))} out</span>`:`<span class="chip ${PCOL[b.p]}">${esc(nm(b.p))} ${b.v}</span>`}`).join("");
   let action;
-  if(l.unopposed){
-    const reason=full(t)?`${esc(nm(t))} has a full stocking`:`${esc(nm(t))} can only go to ${mx}`;
-    action=`<h4>No contest</h4><p class="note">${reason}, so nobody can top that.</p>
-    <div class="bidbox"><button id="primaryBtn" class="btn acc big" data-action="gavel">Sold to ${esc(nm(h))} for ${l.bid}</button></div>`;
+  if(t<0){
+    action=`<h4>No contest</h4><p class="note">Nobody else can top ${l.bid}, so it goes to ${esc(nm(h))}.</p>
+    <div class="bidbox dock"><button id="primaryBtn" class="btn acc big" data-action="gavel">Sold to ${esc(nm(h))} for ${l.bid}</button></div>`;
   }else{
-    const start=Math.min(l.bid+1,mx);
-    action=`<h4><span class="who ${PCOL[t]}">${esc(nm(t))}</span>, raise or pass?</h4>
-    <div class="bidbox">
+    const mx=maxBid(t),start=Math.min(l.bid+1,mx);
+    const still=seats().filter(p=>p!==h&&!l.out.includes(p)&&!full(p)&&maxBid(p)>l.bid);
+    action=`<div class="bidbox dock">
+      <h4 class="dockhead"><span class="who ${PCOL[t]}">${esc(nm(t))}</span>, raise or pass?</h4>
+      ${S.n>2?`<p class="stillin">Still in against ${esc(nm(h))}: ${still.map(p=>`<span class="who ${PCOL[p]}">${esc(nm(p))}</span>`).join(" ")}</p>`:""}
       <label class="numlab" for="bidInput">Your bid</label>
-      <input id="bidInput" class="num" type="number" inputmode="numeric" min="${l.bid+1}" max="${mx}" value="${start}">
-      <div class="quick"><button data-action="quick" data-d="1">+1</button><button data-action="quick" data-d="5">+5</button><button data-action="quick" data-d="10">+10</button><button data-action="quick" data-d="max">Max ${mx}</button></div>
+      <input id="bidInput" class="num" type="number" inputmode="numeric" pattern="[0-9]*" min="${l.bid+1}" max="${mx}" value="${start}">
+      ${quickBtns(mx)}
       <button id="primaryBtn" class="btn acc" data-action="raise">Raise</button>
       <button class="btn" data-action="pass">Pass</button>
+      <p id="err" class="err" hidden></p>
     </div>
-    <p class="maxnote">${esc(nm(t))} can go up to <b>${mx}</b> and still fill the stocking.</p>
-    <p id="err" class="err" hidden></p>`;
+    <p class="maxnote">${esc(nm(t))} can go up to <b>${mx}</b> and still fill the stocking.</p>`;
   }
   return `
   <div class="lotcard"><span class="sticker redbg">Lot ${c.lotNo}</span><h3 class="lotname">${esc(l.item)}</h3></div>
@@ -884,13 +977,13 @@ function renderBidding(){
 }
 function renderSold(){
   const s=S.ui.sold;
-  return `<div class="soldwrap" data-action="dismiss"><div class="sold"><div class="giftag"><div class="stamp">Sold</div><div class="to">to <b class="who ${PCOL[s.winner]}">${esc(nm(s.winner))}</b> for ${s.price} quid</div><div class="item">${esc(s.item)}</div></div></div></div>`;
+  return `<div class="soldwrap" data-action="dismiss"><div class="sold"><div class="giftag"><div class="stamp">Sold</div><div class="to">to <b class="who ${PCOL[s.winner]}">${esc(nm(s.winner))}</b> for ${s.price} quid</div><div class="item">${esc(s.item)}</div><div class="tap">Tap to carry on</div></div></div></div>`;
 }
 function formTag(f){return f===0?`<span class="form">form 0</span>`:`<span class="form ${f>0?"up":"down"}">form ${f>0?"+":""}${f}</span>`}
 function renderPunditCard(h){
   const p=h.pundit||{status:"pending"};
   let body;
-  if(p.status==="pending")body=`<div class="thinking"><span class="bell"></span>Santa is checking it twice...</div><p>Judging the five as a set. This can take a few seconds and may ask your permission the first time.</p>`;
+  if(p.status==="pending")body=`<div class="thinking"><span class="bell"></span>Santa is checking it twice...</div><p>Judging each set of five as a whole. This can take a few seconds and may ask your permission the first time.</p>`;
   else if(p.status==="done")body=`<h3>${esc(p.headline)}</h3><p>${esc(p.reason)}</p><div class="award"><span>Nice List bonus to</span><span class="who ${PCOL[p.side]}">${esc(nm(p.side))}</span><span class="bonus">+${p.bonus}</span></div>`;
   else body=`<p class="err">Santa lost signal${p.code?` (${esc(p.code)})`:""}. The scores stand as they are until a verdict lands.</p><div class="award"><button class="btn sm frost" data-action="pundit-retry" data-id="${h.id}">Try again</button><button class="btn sm ghost" data-action="pundit-house" data-id="${h.id}">Ask the Elf</button></div>`;
   return `<section class="panel dark pundit">
@@ -900,24 +993,24 @@ function renderPunditCard(h){
   </section>`;
 }
 function renderCatDone(){
-  const h=S.history[S.history.length-1],cat=catById(h.id),acc=accOf(h.id);
+  const h=S.history[S.history.length-1],cat=catById(h.id),acc=accOf(h.id),ws=h.winners||[];
   const last=S.catIndex+1>=S.catIds.length;
   const nextName=last?"":catById(S.catIds[S.catIndex+1]).name;
   const pending=h.pundit&&h.pundit.status==="pending";
-  const headline=h.winner<0?"Dead heat. Nobody wins, nobody loses.":`${esc(nm(h.winner))} takes ${esc(cat.name)}`;
+  const headline=ws.length===1?`${esc(nm(ws[0]))} takes ${esc(cat.name)}`:ws.length===S.n?"Dead heat. Nobody wins, nobody loses.":`Shared between ${esc(listNames(ws))}`;
   const bonus=p=>(h.pundit&&h.pundit.status==="done"&&h.pundit.side===p)?h.pundit.bonus:0;
   return `
   ${topbar(false)}
   <section class="catbanner" style="--acc:${acc}">
     <div class="eyebrow"><span class="pill">The Nation's Verdict</span>Category ${S.catIndex+1} of ${S.catIds.length}${pending?" &middot; provisional":""}</div>
     <h2 class="catname">${headline}</h2>
-    <div class="winline"><span class="who p1">${esc(nm(0))}</span><span class="sc">${h.pts[0]}</span><span>v</span><span class="sc">${h.pts[1]}</span><span class="who p2">${esc(nm(1))}</span></div>
+    <div class="winline">${seats().map(p=>`<span class="who ${PCOL[p]}">${esc(nm(p))}</span><span class="sc">${h.pts[p]}</span>`).join("")}</div>
   </section>
-  <div class="results">${[0,1].map(p=>{
+  <div class="results">${seats().map(p=>{
     const items=h.breakdown[p].reduce((a,x)=>a+x.score,0);
     return `
     <section class="panel squadcard ${PCOL[p]}">
-      ${h.winner===p?`<span class="sticker wintag">Winner</span>`:""}
+      ${ws.includes(p)?`<span class="sticker wintag">${ws.length===1?"Winner":"Shared"}</span>`:""}
       <div class="ph"><span>${esc(nm(p))}</span><span class="tot">${h.pts[p]}</span></div>
       <ol class="reveal">${h.breakdown[p].map((x,i)=>`<li class="${x.golden?"gold":""}" style="--i:${i}">
         <span class="nm">${esc(x.item)}</span>
@@ -928,8 +1021,9 @@ function renderCatDone(){
   </div>
   ${h.missed?`<section class="panel gotaway"><span class="sticker woolbg flat">The one that got away</span><div><div class="v">${esc(h.missed.item)}</div><div>Left in the pool and nobody touched it.${h.missed.golden?" It had the sixpence in it.":""}</div></div><span class="score">${h.missed.score}</span></section>`:""}
   ${renderPunditCard(h)}
-  <div class="center"><button class="btn big acc" style="--acc:${acc}" data-action="next">${last?"See the final board":"Next up: "+esc(nextName)}</button></div>`;
+  <div class="center next"><button class="btn big acc" style="--acc:${acc}" data-action="next">${last?"See the final board":"Next up: "+esc(nextName)}</button></div>`;
 }
+function topOf(arr){const m=Math.max(...arr);const ps=seats().filter(p=>arr[p]===m);return ps.length===S.n?"Honours even":ps.map(p=>esc(nm(p))).join(" and ")}
 function renderFinal(){
   const t=tally();
   let splurge=null,steal=null;
@@ -937,34 +1031,33 @@ function renderFinal(){
     if(!splurge||x.price>splurge.price)splurge={...x,p,cat:catById(h.id).name};
     const ratio=x.score/x.price;if(!steal||ratio>steal.ratio)steal={...x,p,ratio,cat:catById(h.id).name};
   })));
-  const left=[0,1].map(p=>S.history.reduce((a,h)=>a+h.left[p],0));
+  const left=seats().map(p=>S.history.reduce((a,h)=>a+h.left[p],0));
   const pendingCount=S.history.filter(h=>h.pundit&&h.pundit.status==="pending").length;
-  const champLine=t.champ<0?`<div class="trophy">Dead heat</div><span class="no1">Joint Christmas Number One</span><p class="sub">Level on categories and level on points. Rematch, immediately.</p>`
-    :`<div class="trophy ${PCOL[t.champ]}">${esc(nm(t.champ))}</div><span class="no1">Christmas Number One</span><p class="sub">${fmtW(t.wins[t.champ])} categories to ${fmtW(t.wins[1-t.champ])}${t.wins[0]===t.wins[1]?", settled on total points":""}. ${t.tot[t.champ]} points to ${t.tot[1-t.champ]}.${pendingCount?" A verdict from Santa is still coming in, so this could move.":""}</p>`;
+  const c=t.champ,ru=t.order[1];
+  const champLine=c<0?`<div class="trophy">Dead heat</div><span class="no1">Joint Christmas Number One</span><p class="sub">Level at the top on categories and on points. Rematch, immediately.</p>`
+    :`<div class="trophy ${PCOL[c]}">${esc(nm(c))}</div><span class="no1">Christmas Number One</span><p class="sub">${fmtW(t.wins[c])} categories to ${esc(nm(ru))}'s ${fmtW(t.wins[ru])}${Math.abs(t.wins[c]-t.wins[ru])<1e-9?", settled on total points":""}. ${t.tot[c]} points in all.${pendingCount?" A verdict from Santa is still coming in, so this could move.":""}</p>`;
   const cl=S.closing;
   const closing=cl?`<div class="closing"><div class="phead"><span class="sticker redbg flat">Santa's closing words</span>${cl.source==="house"?`<span class="eyebrow">from the Elf on the Shelf</span>`:""}</div>${cl.status==="done"?`<h3>${esc(cl.headline)}</h3><p>${esc(cl.statement)}</p>`:`<p class="thinking"><span class="bell"></span>Clearing the throat...</p>`}</div>`:"";
   return `
   <header class="hero small"><h1 class="title"><span class="t1">Big</span><span class="t2">Bid</span><span class="t3">Off</span></h1><div class="herotools">${muteBtn("ghost")}</div></header>
   <section class="panel champ"><span class="sticker goldbg">The Nation has spoken</span><br>${champLine}${closing}</section>
   <section class="panel scoreboard">
-    <div class="side p1"><span class="nm">${esc(nm(0))}</span><span class="num2">${fmtW(t.wins[0])}</span><span class="pts">${t.tot[0]} pts</span></div>
-    <div class="vs">v</div>
-    <div class="side p2"><span class="nm">${esc(nm(1))}</span><span class="num2">${fmtW(t.wins[1])}</span><span class="pts">${t.tot[1]} pts</span></div>
-    <p class="help">Categories won. Shared categories count half each.</p>
+    <div class="standings">${t.order.map((p,i)=>`<div class="side ${PCOL[p]}"><span class="rank">${ordinal(i)}</span><span class="nm">${esc(nm(p))}</span><span class="num2">${fmtW(t.wins[p])}</span><span class="pts">${t.tot[p]} pts</span></div>`).join("")}</div>
+    <p class="help">Categories won. A shared category is split between the players who shared it.</p>
   </section>
   ${S.history.map(h=>`
   <section class="panel finalcat" style="--acc:${accOf(h.id)}">
-    <h3><span class="eyebrow">${esc(catById(h.id).name)}</span><span class="line"><b class="who p1">${h.pts[0]}</b> v <b class="who p2">${h.pts[1]}</b></span>${h.winner<0?`<span class="sticker flat">Shared</span>`:`<span class="sticker flat ${h.winner?"greenbg":"redbg"}">${esc(nm(h.winner))}</span>`}</h3>
+    <h3><span class="eyebrow">${esc(catById(h.id).name)}</span><span class="line">${seats().map(p=>`<b class="who ${PCOL[p]}">${h.pts[p]}</b>`).join("")}</span>${h.winner<0?`<span class="sticker flat">Shared</span>`:`<span class="sticker flat who ${PCOL[h.winner]}">${esc(nm(h.winner))}</span>`}</h3>
     ${h.pundit&&h.pundit.status==="done"?`<p class="pq"><b>Santa: ${esc(h.pundit.headline)} (+${h.pundit.bonus} to ${esc(nm(h.pundit.side))})</b>${esc(h.pundit.reason)}</p>`:""}
-    <div class="two">${[0,1].map(p=>`<div class="col ${PCOL[p]}"><div class="ph"><span>${esc(nm(p))}</span><span>+${h.thrift[p]} thrift</span></div><ul>${h.breakdown[p].map(x=>`<li class="${x.golden?"gold":""}"><span>${esc(x.item)}</span><b>${x.score} / ${x.price}q</b></li>`).join("")}</ul></div>`).join("")}</div>
+    <div class="two">${seats().map(p=>`<div class="col ${PCOL[p]}"><div class="ph"><span>${esc(nm(p))}</span><span>+${h.thrift[p]} thrift</span></div><ul>${h.breakdown[p].map(x=>`<li class="${x.golden?"gold":""}"><span>${esc(x.item)}</span><b>${x.score} / ${x.price}q</b></li>`).join("")}</ul></div>`).join("")}</div>
   </section>`).join("")}
   <section class="panel stats">
     <h2>Post-match stats</h2>
     <div class="statgrid">
       ${splurge?`<div class="stat"><span class="eyebrow">Biggest splurge</span><div class="v">${esc(splurge.item)}</div><div class="s">${esc(nm(splurge.p))} paid ${splurge.price} in ${esc(splurge.cat)} and it scored ${splurge.score}</div></div>`:""}
       ${steal?`<div class="stat"><span class="eyebrow">Steal of the day</span><div class="v">${esc(steal.item)}</div><div class="s">${esc(nm(steal.p))} got ${steal.score} points for ${steal.price} quid in ${esc(steal.cat)}</div></div>`:""}
-      <div class="stat"><span class="eyebrow">Sixpence hunter</span><div class="v">${t.gold[0]===t.gold[1]?"Honours even":esc(nm(t.gold[0]>t.gold[1]?0:1))}</div><div class="s">${t.gold[0]} v ${t.gold[1]} sixpences found</div></div>
-      <div class="stat"><span class="eyebrow">The Scrooge award</span><div class="v">${left[0]===left[1]?"Honours even":esc(nm(left[0]>left[1]?0:1))}</div><div class="s">${left[0]} v ${left[1]} quid left on the table overall</div></div>
+      <div class="stat"><span class="eyebrow">Sixpence hunter</span><div class="v">${topOf(t.gold)}</div><div class="s">Sixpences found: ${seats().map(p=>`${esc(nm(p))} ${t.gold[p]}`).join(", ")}</div></div>
+      <div class="stat"><span class="eyebrow">The Scrooge award</span><div class="v">${topOf(left)}</div><div class="s">Quid left on the table: ${seats().map(p=>`${esc(nm(p))} ${left[p]}`).join(", ")}</div></div>
     </div>
   </section>
   <div class="center"><button class="btn big ${S.ui.confirmNew?"red":""}" data-action="newgame">${S.ui.confirmNew?"Tap again to wipe this game":"New game"}</button></div>`;
@@ -976,7 +1069,7 @@ app.addEventListener("click",e=>{
   SFX.warm();
   const a=b.dataset.action;
   if(a==="mute"){SFX.toggle();render()}
-  else if(a==="budget"){setup.budget=+b.dataset.v;SFX.play("toggle");render()}
+  else if(a==="players"){setup.n=+b.dataset.v;SFX.play("toggle");render()}
   else if(a==="togglecat"){const id=b.dataset.id;setup.sel.has(id)?setup.sel.delete(id):setup.sel.add(id);SFX.play("toggle");render()}
   else if(a==="selall"){setup.sel=new Set(CATS.map(c=>c.id));SFX.play("toggle");render()}
   else if(a==="selnone"){setup.sel=new Set();SFX.play("toggle");render()}
@@ -984,27 +1077,27 @@ app.addEventListener("click",e=>{
   else if(a==="selwild"){setup.sel=new Set(CATS.filter(c=>c.group==="wild").map(c=>c.id));SFX.play("toggle");render()}
   else if(a==="rand"){setup.sel=new Set(pickRandom(+b.dataset.n));SFX.play("toggle");render()}
   else if(a==="start"){savedGame=null;newGame()}
-  else if(a==="resume"){S=savedGame;savedGame=null;S.ui={};SFX.play("start");render();S.history.forEach(h=>{if(h.pundit&&(h.pundit.status==="pending"))runPundit(h)});if(S.screen==="final"&&(!S.closing||S.closing.status!=="done"))runClosing()}
-  else if(a==="pick"){S.ui.pick=b.dataset.item;SFX.play("pick");render()}
+  else if(a==="resume"){S=savedGame;savedGame=null;S.ui={top:true};SFX.play("start");render();S.history.forEach(h=>{if(h.pundit&&(h.pundit.status==="pending"))runPundit(h)});if(S.screen==="final"&&(!S.closing||S.closing.status!=="done"))runClosing()}
+  else if(a==="pick"){S.ui.pick=b.dataset.item;SFX.play("pick");const keep=app.querySelector(".pool");const st=keep?keep.scrollTop:0;render();const np=app.querySelector(".pool");if(np)np.scrollTop=st}
   else if(a==="quick"){
     const inp=document.getElementById("bidInput");if(!inp)return;
     const l=S.cat.lot,p=l?l.turn:S.cat.nominator,mx=maxBid(p),base=l?l.bid:0;
     let cur=parseInt(inp.value,10);if(!Number.isInteger(cur))cur=base;
     inp.value=b.dataset.d==="max"?mx:Math.min(mx,Math.max(base+1,cur+Number(b.dataset.d)));
     SFX.play("pick");
-    inp.focus({preventScroll:true});
+    if(!narrow())inp.focus({preventScroll:true});
   }
   else if(a==="nominate")nominate();
   else if(a==="raise")raise();
-  else if(a==="pass"){snap();SFX.play("pass");sell()}
+  else if(a==="pass")pass();
   else if(a==="gavel"){snap();sell()}
-  else if(a==="dismiss"){clearTimeout(soldTimer);S.ui.sold=null;if(full(0)&&full(1))finishCategory();render()}
+  else if(a==="dismiss")closeSold();
   else if(a==="undo")undo();
   else if(a==="next")nextCategory();
   else if(a==="pundit-retry"){const h=S.history.find(x=>x.id===b.dataset.id);if(h){runPundit(h);render()}}
   else if(a==="pundit-house"){const h=S.history.find(x=>x.id===b.dataset.id);if(h){runPundit(h,true);render()}}
   else if(a==="newgame"){
-    if(S.ui.confirmNew){S=null;undoStack=[];savedGame=null;save();setup.sel=new Set(pickRandom(8,"xmas"));SFX.play("pass");render()}
+    if(S.ui.confirmNew){S=null;undoStack=[];savedGame=null;save();setup.sel=new Set(pickRandom(8,"xmas"));SFX.play("pass");render();window.scrollTo(0,0)}
     else{S.ui.confirmNew=true;render()}
   }
 });
@@ -1014,7 +1107,7 @@ app.addEventListener("input",e=>{
   if(t.id==="shuf")setup.shuffle=t.checked;
 });
 app.addEventListener("keydown",e=>{
-  if(e.key==="Enter"&&e.target.id==="bidInput"){e.preventDefault();SFX.warm();const p=document.getElementById("primaryBtn");if(p)p.click()}
+  if(e.key==="Enter"&&e.target.id==="bidInput"){e.preventDefault();SFX.warm();const p=document.getElementById("primaryBtn");if(p&&!p.disabled)p.click()}
 });
 
 /* ---------- boot ---------- */
