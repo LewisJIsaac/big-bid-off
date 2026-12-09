@@ -64,7 +64,9 @@ b,strong{font-weight:700}
 .lede{max-width:36rem;margin:1.5rem auto 0;font-size:1.1rem;color:var(--wool)}
 .lede b{color:var(--gold)}
 .stickers{display:flex;justify-content:center;gap:.75rem;flex-wrap:wrap;margin-bottom:1.1rem}
-.herotools{display:flex;justify-content:center;margin-top:1.2rem}
+.herotools{display:flex;justify-content:center;gap:.6rem;margin-top:1.2rem}
+.resume.lead{margin:0 0 .4rem}
+.resume .rbtns{display:flex;gap:.6rem;flex-wrap:wrap;margin-left:auto}
 
 /* ---------- Stickers, chips ---------- */
 .sticker{
@@ -447,7 +449,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 function pickRandom(n,group){return shuffle(CATS.filter(c=>!group||c.group===group).map(c=>c.id)).slice(0,n)}
 const validGame=g=>!!(g&&g.screen&&Number.isInteger(g.n)&&g.n>=2&&g.n<=4&&Array.isArray(g.names)&&g.names.length===g.n&&Array.isArray(g.catIds)&&g.catIds.length&&g.catIds.every(id=>catById(id))&&Array.isArray(g.history)&&g.history.every(h=>catById(h.id)&&Array.isArray(h.pts)&&h.pts.length===g.n));
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-function save(){try{if(S)localStorage.setItem(KEY,JSON.stringify(S));else localStorage.removeItem(KEY)}catch(e){}}
+function save(){try{const g=S||savedGame;if(g)localStorage.setItem(KEY,JSON.stringify(g));else localStorage.removeItem(KEY)}catch(e){}}
 function load(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
 let setup={n:2,sel:new Set(pickRandom(8,"xmas")),names:DEFAULT_NAMES.slice(),shuffle:false};
 const nm=p=>S.names[p];
@@ -814,7 +816,9 @@ function renderSetup(){
   const SUBS=[["food","Food & Drink"],["screen","Telly, Film & Music"],["play","Sport & Games"],["life","Everyday Life"],["fun","Just for Fun"]];
   const catBtn=c=>`<button class="cat ${setup.sel.has(c.id)?"on":"off"}" style="--catacc:${accOf(c.id)}" data-action="togglecat" data-id="${c.id}" aria-pressed="${setup.sel.has(c.id)}"><span class="cn">${esc(c.name)}</span><span class="ct">${esc(c.tag)}</span><span class="cc">${c.items.length} in the pool</span></button>`;
   const mins=Math.max(5,Math.round(n*setup.n*3));
+  const where=savedGame?(savedGame.screen==="final"?"on the final board":savedGame.screen==="catdone"?`after category ${savedGame.catIndex+1} of ${savedGame.catIds.length}`:`in category ${Math.min(savedGame.catIndex+1,savedGame.catIds.length)} of ${savedGame.catIds.length}`):"";
   return `
+  ${savedGame?`<div class="resume lead"><span class="sticker goldbg">Paused</span><span><b>${savedGame.names.map(esc).join("</b> v <b>")}</b>, ${where}.</span><span class="rbtns"><button class="btn frost" data-action="resume">Carry on</button></span></div>`:""}
   <header class="hero">
     <div class="stickers"><span class="sticker">2 to 4 players</span><span class="sticker redbg">Christmas Edition</span><span class="sticker greenbg">${CATS.length} categories</span></div>
     <h1 class="title"><span class="t1">Big</span><span class="t2">Bid</span><span class="t3">Off</span></h1>
@@ -823,7 +827,6 @@ function renderSetup(){
     <div class="herotools">${muteBtn("ghost")}</div>
   </header>
   <div class="setup">
-    ${savedGame?`<div class="resume"><span class="sticker goldbg">Saved game</span><span>You have a ${savedGame.n}-player game on the go: <b>${savedGame.names.map(esc).join("</b> v <b>")}</b>, category ${Math.min(savedGame.catIndex+1,savedGame.catIds.length)} of ${savedGame.catIds.length}.</span><button class="btn frost" data-action="resume">Carry on</button></div>`:""}
     <section class="panel" style="--acc:var(--berry)">
       <h2>How many players?</h2>
       <div class="choices">${[2,3,4].map(k=>`<button class="btn ${setup.n===k?"on":""}" data-action="players" data-v="${k}" aria-pressed="${setup.n===k}">${k} players</button>`).join("")}</div>
@@ -886,7 +889,7 @@ function runningScore(){
   return `<div class="running">${seats().map(p=>`<b class="${PCOL[p]}">${esc(nm(p))} ${fmtW(t.wins[p])}</b>`).join("")}</div>`;
 }
 function topbar(withUndo){
-  return `<div class="top"><div class="brand">Big Bid Off</div><div class="crumbs">${crumbs()}</div>${runningScore()}<div class="tools">${muteBtn("ghost")}${withUndo?`<button class="btn sm ghost" data-action="undo" ${undoStack.length?"":"disabled"}>Undo</button>`:""}</div></div>`;
+  return `<div class="top"><div class="brand">Big Bid Off</div><div class="crumbs">${crumbs()}</div>${runningScore()}<div class="tools"><button class="btn sm ghost" data-action="back">Back</button>${muteBtn("ghost")}${withUndo?`<button class="btn sm ghost" data-action="undo" ${undoStack.length?"":"disabled"}>Undo</button>`:""}</div></div>`;
 }
 
 function activeSeat(){const c=S.cat,l=c.lot;return l?(l.turn<0?l.holder:l.turn):c.nominator}
@@ -1039,7 +1042,7 @@ function renderFinal(){
   const cl=S.closing;
   const closing=cl?`<div class="closing"><div class="phead"><span class="sticker redbg flat">Santa's closing words</span>${cl.source==="house"?`<span class="eyebrow">from the Elf on the Shelf</span>`:""}</div>${cl.status==="done"?`<h3>${esc(cl.headline)}</h3><p>${esc(cl.statement)}</p>`:`<p class="thinking"><span class="bell"></span>Clearing the throat...</p>`}</div>`:"";
   return `
-  <header class="hero small"><h1 class="title"><span class="t1">Big</span><span class="t2">Bid</span><span class="t3">Off</span></h1><div class="herotools">${muteBtn("ghost")}</div></header>
+  <header class="hero small"><h1 class="title"><span class="t1">Big</span><span class="t2">Bid</span><span class="t3">Off</span></h1><div class="herotools"><button class="btn sm ghost" data-action="back">Back</button>${muteBtn("ghost")}</div></header>
   <section class="panel champ"><span class="sticker goldbg">The Nation has spoken</span><br>${champLine}${closing}</section>
   <section class="panel scoreboard">
     <div class="standings">${t.order.map((p,i)=>`<div class="side ${PCOL[p]}"><span class="rank">${ordinal(i)}</span><span class="nm">${esc(nm(p))}</span><span class="num2">${fmtW(t.wins[p])}</span><span class="pts">${t.tot[p]} pts</span></div>`).join("")}</div>
@@ -1092,6 +1095,11 @@ app.addEventListener("click",e=>{
   else if(a==="pass")pass();
   else if(a==="gavel"){snap();sell()}
   else if(a==="dismiss")closeSold();
+  else if(a==="back"){
+    clearTimeout(soldTimer);
+    if(S){if(S.ui&&S.ui.sold){S.ui.sold=null;if(S.screen==="draft"&&allFull())finishCategory()}S.ui={};savedGame=S}
+    S=null;SFX.play("toggle");render();window.scrollTo(0,0);
+  }
   else if(a==="undo")undo();
   else if(a==="next")nextCategory();
   else if(a==="pundit-retry"){const h=S.history.find(x=>x.id===b.dataset.id);if(h){runPundit(h);render()}}

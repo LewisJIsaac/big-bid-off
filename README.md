@@ -46,6 +46,7 @@ Handy controls:
 
 - **-1, +1, +2, +5 and Max** change the bid quickly. On a laptop you can also type a number and press Enter.
 - **Undo** takes back the last move if someone tapped the wrong thing.
+- **Back** takes you to the start screen. The game is paused, not lost: press **Carry on** to pick it up exactly where you left off.
 - **Sound on / Sound off** turns the gavel, sleigh bells and jingles on or off.
 
 ## How the winner is decided
@@ -80,7 +81,7 @@ The phone layout is built for passing one phone round:
 
 ## Saving and carrying on
 
-The game saves itself in your browser as you play. If you close the tab, open the link again on the same device and press **Carry on**. Saved games don't move between devices.
+The game saves itself in your browser as you play. If you press **Back** or close the tab, open the start screen on the same device and press **Carry on** in the Paused bar at the top. Starting a new game replaces the paused one. Saved games don't move between devices.
 
 ## Categories
 
