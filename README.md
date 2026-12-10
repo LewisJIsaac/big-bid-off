@@ -1,6 +1,6 @@
 # Big Bid Off
 
-A Christmas auction draft game for 2 to 4 players. Everyone gets the same 20 quid, you take turns putting things up for auction, and you outbid each other until everyone has five picks. Then the game reveals whose five were actually best.
+A Christmas auction draft game for 2 to 4 players, on one device or online with a phone each. Everyone gets the same 20 quid, you take turns putting things up for auction, and you outbid each other until everyone has five picks. Then the game reveals whose five were actually best.
 
 **Play it here: https://lewisjisaac.github.io/big-bid-off/**
 
@@ -11,7 +11,7 @@ No download and no sign-up. It works on a phone, a tablet or a laptop.
 ## What you need
 
 - 2, 3 or 4 players. Teams work too.
-- One screen everyone can see. Pass a phone round, or put it on a laptop or the telly.
+- Either one screen everyone can see (pass a phone round, or use a laptop or the telly), or a phone each with **Play online**.
 - Around 3 minutes per player for each category. A 2-player game of 8 categories takes about 45 minutes.
 
 ## Setting up a game
@@ -28,6 +28,37 @@ No download and no sign-up. It works on a phone, a tablet or a laptop.
 The pot is fixed: everyone gets **20 quid per category**, and it resets for the next one.
 
 ![The setup screen](screenshots/setup.png)
+
+## Playing online
+
+Everyone can play on their own phone, wherever they are.
+
+**To host:**
+1. Open the link and tap **Play online**.
+2. Choose the number of players and the categories, and type your name.
+3. Tap **Create a room**. You get a 4-character room code and a link.
+4. Tap **Copy link** or **Share** and send it to the other players, for example on WhatsApp.
+5. When every seat is filled, tap **Start the game**.
+
+**To join:**
+1. Open the link you were sent. Or open the game, tap **Play online** and type the room code under **Join a game**.
+2. Type your name and tap **Take a seat**.
+3. Wait for the host to start.
+
+**During the game:**
+
+- Only the player whose turn it is sees the bid buttons. Everyone else sees who the game is waiting for.
+- The Sold tag, sounds and score reveals happen on every phone at the same time.
+- If nobody else can afford to bid, the lot sells straight away.
+- Anyone who has lost connection shows as **Away**.
+- If your phone locks, the page reloads or you tap **Leave**, open the link again and you go straight back to your seat. The start screen also has a **Rejoin** button for your last room.
+- At the end, the host can tap **Play again** to take everyone back to the room with the same players and categories.
+
+Online play has no Undo, and the Elf on the Shelf always does Santa's judging so every phone sees the same verdict.
+
+![The online lobby on three phones](screenshots/online-lobby.png)
+
+![The same moment of an online game on three phones](screenshots/online-game.png)
 
 ## How a category works
 
@@ -106,5 +137,8 @@ Everything lives in one file, `index.html`. There's no build step.
 - To add or edit a category, search `index.html` for `const CATS=[`. Each category has an `id`, a `group` (`xmas` or `wild`), a `sub` for wildcards (`food`, `screen`, `play`, `life` or `fun`), a `name`, a `tag` line and a list of `items`.
 - List the items from most iconic to least. The order sets the hidden score: the first item scores 100 and the last scores 45.
 - Give every category at least 40 items, so a 4-player game (20 picks) still has choice at the end.
+
+- Online play uses a Firebase Realtime Database. Its connection details are in the `window.BBO_FIREBASE` block near the top of `index.html`. They're designed to be public: access is controlled by the database's security rules, which only let signed-in players read and write individual rooms.
+- Finished rooms stay in the database. They're tiny, but when nobody is playing you can clear them out in the Firebase console under **Realtime Database > Data** by deleting `rooms`.
 
 Push your changes to `main` and GitHub Pages updates the live site within a minute or two.

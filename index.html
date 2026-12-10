@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Big Bid Off: a Christmas auction draft game for 2 to 4 players.">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>window.BBO_FIREBASE={"apiKey": "AIzaSyBipT1_3BMNOt_357YgeL6M3wNuu28LdeM", "authDomain": "bigbidoff.firebaseapp.com", "databaseURL": "https://bigbidoff-default-rtdb.europe-west1.firebasedatabase.app", "projectId": "bigbidoff", "storageBucket": "bigbidoff.firebasestorage.app", "messagingSenderId": "695868918986", "appId": "1:695868918986:web:7e37328b29923ccf1b7833"};</script>
 <title>Big Bid Off</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -345,6 +349,40 @@ b,strong{font-weight:700}
 .stat .v{font-family:var(--display);font-weight:700;font-size:1.2rem;text-transform:uppercase;line-height:1.15;overflow-wrap:anywhere}
 .stat .s{font-size:.85rem;opacity:.8;margin-top:.2rem}
 
+/* ---------- Online: modes, lobby, waiting ---------- */
+.modes{display:flex;gap:.6rem;flex-wrap:wrap;margin:0 0 1.3rem}
+.modes .btn{flex:1 1 0;min-width:8rem}
+.joinbox{border:3px dashed rgba(19,36,27,.35);border-radius:14px;padding:.9rem 1rem 1rem;margin-bottom:1.3rem}
+.joinbox h2{margin-top:0}
+.joinrow{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.codein{font:700 1.7rem var(--display);letter-spacing:.3em;text-transform:uppercase;width:7.2ch;min-height:50px;border:3px solid var(--line);border-radius:12px;padding:.15rem .4rem .15rem .7rem;background:#fffaf1;color:var(--ink);color-scheme:light;text-align:center}
+.netmsg{background:var(--gold);color:var(--ink);border:3px solid var(--line);border-radius:12px;padding:.6rem .9rem;font-weight:600;margin:0 0 1rem;box-shadow:4px 4px 0 var(--line)}
+.lobby{text-align:center;display:grid;gap:.45rem;justify-items:center}
+.lobby h2{margin:1.1rem 0 .2rem}
+.roomcode{font-family:var(--display);font-weight:700;font-size:clamp(3.4rem,16vw,6rem);letter-spacing:.14em;line-height:1;color:var(--berry);text-shadow:.05em .05em 0 var(--gold);padding-left:.14em}
+.sharerow{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;align-items:center;width:100%}
+.sharelink{flex:1 1 220px;max-width:420px;min-width:0;font:500 .82rem var(--mono);border:2px solid var(--line);border-radius:10px;padding:.55rem .6rem;background:#fffaf1;color:var(--ink);color-scheme:light}
+.seats{list-style:none;margin:0;padding:0;display:grid;gap:.5rem;width:100%;max-width:460px}
+.seats li{display:flex;align-items:center;gap:.6rem;background:var(--pc);border:2px solid var(--line);border-radius:12px;padding:.55rem .8rem;box-shadow:3px 3px 0 var(--line);text-align:left}
+.seats li.empty{background:transparent;border-style:dashed;box-shadow:none;opacity:.7}
+.seats li b{flex:1;min-width:0;overflow-wrap:anywhere}
+.sdot{width:.75rem;height:.75rem;border-radius:50%;border:2px solid var(--line);background:transparent;flex:none}
+.sdot.on{background:var(--ink)}
+.you,.hosttag,.awaytag{font-family:var(--mono);font-size:.62rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border:2px solid var(--line);border-radius:999px;padding:0 .4rem;background:var(--wool);color:var(--ink);vertical-align:middle;margin-left:.35rem;white-space:nowrap;text-shadow:none}
+.awaytag{background:transparent;border-style:dashed}
+.catsum{font-size:.88rem;max-width:60ch;margin-top:.9rem}
+.joinform{display:grid;gap:.8rem;justify-items:center;width:100%;max-width:420px;margin-top:.6rem}
+.joinform .field{width:100%;text-align:left}
+.waiting{display:flex;gap:.6rem;align-items:center;justify-content:center;font-weight:600;margin:.6rem 0;text-align:center;flex-wrap:wrap}
+.bell{display:inline-block;width:1.1rem;height:1.1rem;border-radius:50% 50% 30% 30%;background:var(--gold);border:2px solid var(--line);animation:ring .9s ease-in-out infinite;transform-origin:50% 0;flex:none}
+.pool.ro{opacity:.8}
+.pool .pitem{font:600 .86rem/1.2 var(--body);border:2px dashed rgba(19,36,27,.4);border-radius:10px;padding:.55rem .6rem;min-height:44px;display:flex;align-items:center;overflow-wrap:anywhere;min-width:0}
+.bidbox.wait{justify-content:center;text-align:center}
+.roomchip{font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;background:var(--gold);color:var(--ink);border:2px solid var(--line);border-radius:999px;padding:.05rem .45rem;vertical-align:middle;text-shadow:none;margin-left:.3rem}
+.netbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--gold);color:var(--ink);border:3px solid var(--line);border-radius:12px;padding:.5rem .8rem;margin-bottom:1rem;font-weight:700;text-align:center}
+.pchip.me{box-shadow:3px 3px 0 var(--line),inset 0 -5px 0 rgba(19,36,27,.55)}
+.pchip.away,.player.away{opacity:.6}
+
 /* ---------- Phones ---------- */
 @media(max-width:899px){
   .wrap{padding-block:.9rem 3rem}
@@ -399,7 +437,7 @@ b,strong{font-weight:700}
   .top .tools .btn.sm{font-size:.72rem;padding:.38rem .55rem}
 }
 @media(prefers-reduced-motion:reduce){
-  .sold,.reveal li,.squadcard .foot,.gotaway,.pundit,.thinking .bell{animation:none}
+  .sold,.reveal li,.squadcard .foot,.gotaway,.pundit,.thinking .bell,.bell{animation:none}
   .btn,.pool button,.cat{transition:none}
 }
 </style>
@@ -475,9 +513,9 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 function pickRandom(n,group){return shuffle(CATS.filter(c=>!group||c.group===group).map(c=>c.id)).slice(0,n)}
 const validGame=g=>!!(g&&g.screen&&Number.isInteger(g.n)&&g.n>=2&&g.n<=4&&Array.isArray(g.names)&&g.names.length===g.n&&Array.isArray(g.catIds)&&g.catIds.length&&g.catIds.every(id=>catById(id))&&Array.isArray(g.history)&&g.history.every(h=>catById(h.id)&&Array.isArray(h.pts)&&h.pts.length===g.n));
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-function save(){try{const g=S||savedGame;if(g)localStorage.setItem(KEY,JSON.stringify(g));else localStorage.removeItem(KEY)}catch(e){}}
+function save(){try{if(S&&S.online)return;const g=S||savedGame;if(g)localStorage.setItem(KEY,JSON.stringify(g));else localStorage.removeItem(KEY)}catch(e){}}
 function load(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
-let setup={n:2,sel:new Set(pickRandom(8,"xmas")),names:DEFAULT_NAMES.slice(),shuffle:false,open:new Set()};
+let setup={n:2,sel:new Set(pickRandom(8,"xmas")),names:DEFAULT_NAMES.slice(),shuffle:false,open:new Set(),mode:"local"};
 const nm=p=>S.names[p];
 const seats=()=>Array.from({length:S.n},(_,i)=>i);
 const full=p=>S.cat.squads[p].length>=SLOTS;
@@ -685,12 +723,13 @@ Category by category:
 ${lines}
 Reply with only JSON like {"headline":"max eight words naming the winner","statement":"three sentences, under 70 words, UK English, explain why the winner's choices across the game earned it, with one gentle dig at the runner-up, no swearing"}.`;
 }
+function houseClosing(t){const c=t.champ,ru=t.order[1];const head=c<0?"Honours even, somehow":`${nm(c)} is Christmas Number One`;const st=c<0?`${S.n} players, ${S.history.length} categories, and not a sprout between the top two. Settle it the Christmas way: the last purple one goes to whoever wins charades.`:`${nm(c)} read the room category after category and bought sets that actually belong together. ${nm(ru)} had moments, mostly expensive ones. The Elf has seen everything and says get the Baileys out.`;return {status:"done",headline:head,statement:st,source:"house"}}
 async function runClosing(){
   const t=tally();
   S.closing={status:"pending"};save();
   const sample=aiOff?null:await samplePromise;
   if(!S||S.screen!=="final")return;
-  const house=()=>{const c=t.champ,ru=t.order[1];const head=c<0?"Honours even, somehow":`${nm(c)} is Christmas Number One`;const st=c<0?`${S.n} players, ${S.history.length} categories, and not a sprout between the top two. Settle it the Christmas way: the last purple one goes to whoever wins charades.`:`${nm(c)} read the room category after category and bought sets that actually belong together. ${nm(ru)} had moments, mostly expensive ones. The Elf has seen everything and says get the Baileys out.`;S.closing={status:"done",headline:head,statement:st,source:"house"}};
+  const house=()=>{S.closing=houseClosing(t)};
   if(!sample){house();save();render();return}
   try{
     const o=await sample.json(closingPrompt(t),{modelTier:"quick"});
@@ -705,80 +744,29 @@ async function runClosing(){
   save();render();
 }
 
-/* ---------- game flow ---------- */
-function newGame(){
-  const ids=CATS.map(c=>c.id).filter(id=>setup.sel.has(id));
-  if(!ids.length)return;
-  const n=setup.n;
-  const names=setup.names.slice(0,n).map((x,i)=>(x||"").trim()||DEFAULT_NAMES[i]);
-  S={screen:"draft",n,names,catIds:setup.shuffle?shuffle(ids.slice()):ids,catIndex:0,history:[],firstNom:rnd(0,n-1),cat:null,ui:{},closing:null};
-  undoStack=[];
-  startCategory();
-  S.ui.top=true;
-  SFX.play("start");
-  render();
+/* ---------- game flow: core moves (no screen, no sound), shared by same-device and online play ---------- */
+function newState(n,names,catIds,code){
+  const st={screen:"draft",n,names,catIds,catIndex:0,history:[],firstNom:rnd(0,n-1),cat:null,ui:{},closing:null,rev:1,lastSold:null,lastAct:null};
+  if(code)st.online={code};
+  const keep=S;S=st;startCategory();S=keep;
+  return st;
 }
 function startCategory(){
   const c=catById(S.catIds[S.catIndex]);
   const form={};c.items.forEach(it=>{form[it]=rnd(-FORM_SWING,FORM_SWING)});
   S.cat={id:c.id,budgets:seats().map(()=>POT),squads:seats().map(()=>[]),pool:shuffle(c.items.slice()),nominator:S.firstNom,lot:null,lotNo:0,log:[],form,golden:c.items[rnd(0,c.items.length-1)]};
   S.firstNom=(S.firstNom+1)%S.n;
-  S.ui={toAuction:true};
 }
-function err(msg){const e=document.getElementById("err");if(e){e.textContent=msg;e.hidden=false}}
-function bidValue(){const i=document.getElementById("bidInput");return i?parseInt(i.value,10):NaN}
-function nominate(){
-  const c=S.cat,n=c.nominator,item=S.ui.pick,v=bidValue(),mx=maxBid(n);
-  if(!item)return err("Pick something from the pool first.");
-  if(!Number.isInteger(v)||v<1)return err("The opening bid has to be at least 1.");
-  if(v>mx)return err(nm(n)+" can open with "+mx+" at most. You need 1 quid back for every empty slot.");
-  snap();
-  c.lotNo++;
-  c.lot={item,bid:v,holder:n,turn:-1,out:[],bids:[{p:n,v}]};
-  c.lot.turn=nextBidder(c.lot,n);
-  S.ui.pick=null;S.ui.toAuction=true;
-  SFX.play("bid");
-  render();
-}
-function raise(){
-  const l=S.cat.lot,t=l.turn,v=bidValue(),mx=maxBid(t);
-  if(!Number.isInteger(v)||v<=l.bid)return err("A raise has to beat "+l.bid+".");
-  if(v>mx)return err(nm(t)+" can go to "+mx+" at most right now.");
-  snap();
-  l.bid=v;l.holder=t;l.bids.push({p:t,v});
-  l.turn=nextBidder(l,t);
-  S.ui.toAuction=true;
-  SFX.play("bid");
-  render();
-}
-function pass(){
-  const l=S.cat.lot,t=l.turn;
-  snap();
-  l.out.push(t);l.bids.push({p:t,out:true});
-  l.turn=nextBidder(l,t);
-  SFX.play("pass");
-  if(l.turn<0)sell();else{S.ui.toAuction=true;render()}
-}
-function sell(){
+function coreSell(){
   const c=S.cat,l=c.lot,w=l.holder;
   c.budgets[w]-=l.bid;
   c.squads[w].push({item:l.item,price:l.bid,lot:c.lotNo});
   c.pool=c.pool.filter(x=>x!==l.item);
   c.log.push({item:l.item,price:l.bid,winner:w,bids:l.bids});
-  S.ui.sold={item:l.item,price:l.bid,winner:w};
+  S.lastSold={seq:((S.lastSold&&S.lastSold.seq)||0)+1,item:l.item,price:l.bid,winner:w};
   c.lot=null;
   c.nominator=nextNominator(c.nominator);
-  SFX.play("sold");
-  render();
-  clearTimeout(soldTimer);
-  soldTimer=setTimeout(closeSold,1600);
-}
-function closeSold(){
-  clearTimeout(soldTimer);
-  if(!S||!S.ui.sold)return;
-  S.ui.sold=null;S.ui.toAuction=true;
   if(allFull())finishCategory();
-  render();
 }
 function finishCategory(){
   const c=S.cat;
@@ -790,15 +778,92 @@ function finishCategory(){
   recalc(h);
   S.history.push(h);
   S.screen="catdone";
-  S.ui={top:true};
-  runPundit(h);
+  if(S.online)applyPundit(h,localPundit(h),"house");
+  else runPundit(h);
 }
-function nextCategory(){
-  S.catIndex++;
-  if(S.catIndex>=S.catIds.length){S.screen="final";S.ui={top:true};SFX.play("champ");runClosing()}
-  else{startCategory();S.screen="draft";S.ui.top=true;SFX.play("start")}
+/* Each move checks it is still valid, changes S and returns an error message, "stale", or null when it worked. */
+const CORE={
+  nominate(seat,pl){
+    const c=S.cat,item=pl.item,v=pl.v;if(S.screen!=="draft"||!c||c.lot)return "stale";
+    if(c.nominator!==seat)return "It's not your turn to nominate.";
+    if(!item||!c.pool.includes(item))return "Pick something from the pool first.";
+    const mx=maxBid(seat);
+    if(!Number.isInteger(v)||v<1)return "The opening bid has to be at least 1.";
+    if(v>mx)return nm(seat)+" can open with "+mx+" at most. You need 1 quid back for every empty slot.";
+    c.lotNo++;
+    c.lot={item,bid:v,holder:seat,turn:-1,out:[],bids:[{p:seat,v}]};
+    c.lot.turn=nextBidder(c.lot,seat);
+    if(S.online&&c.lot.turn<0)coreSell();
+    return null;
+  },
+  raise(seat,pl){
+    const l=S.cat&&S.cat.lot,v=pl.v;if(S.screen!=="draft"||!l||l.turn<0)return "stale";
+    if(l.turn!==seat)return "It's not your turn.";
+    const mx=maxBid(seat);
+    if(!Number.isInteger(v)||v<=l.bid)return "A raise has to beat "+l.bid+".";
+    if(v>mx)return nm(seat)+" can go to "+mx+" at most right now.";
+    l.bid=v;l.holder=seat;l.bids.push({p:seat,v});
+    l.turn=nextBidder(l,seat);
+    if(S.online&&l.turn<0)coreSell();
+    return null;
+  },
+  pass(seat){
+    const l=S.cat&&S.cat.lot;if(S.screen!=="draft"||!l||l.turn<0)return "stale";
+    if(l.turn!==seat)return "It's not your turn.";
+    l.out.push(seat);l.bids.push({p:seat,out:true});
+    l.turn=nextBidder(l,seat);
+    if(l.turn<0)coreSell();
+    return null;
+  },
+  gavel(){
+    const l=S.cat&&S.cat.lot;if(S.screen!=="draft"||!l||l.turn>=0)return "stale";
+    coreSell();return null;
+  },
+  next(){
+    if(S.screen!=="catdone")return "stale";
+    S.catIndex++;
+    if(S.catIndex>=S.catIds.length){S.screen="final";if(S.online)S.closing=houseClosing(tally())}
+    else{startCategory();S.screen="draft"}
+    return null;
+  }
+};
+function newGame(){
+  const ids=CATS.map(c=>c.id).filter(id=>setup.sel.has(id));
+  if(!ids.length)return;
+  const n=setup.n;
+  const names=setup.names.slice(0,n).map((x,i)=>(x||"").trim()||DEFAULT_NAMES[i]);
+  S=newState(n,names,setup.shuffle?shuffle(ids.slice()):ids,null);
+  S.ui={top:true};
+  undoStack=[];
+  SFX.play("start");
   render();
 }
+function err(msg){const e=document.getElementById("err");if(e){e.textContent=msg;e.hidden=false}}
+function bidValue(){const i=document.getElementById("bidInput");return i?parseInt(i.value,10):NaN}
+function summary(st){if(!st||!st.cat)return null;const c=st.cat,l=c.lot;return {screen:st.screen,catIndex:st.catIndex,sold:st.lastSold?st.lastSold.seq:0,active:st.screen==="draft"?activeSeat(st):-2,lotNo:c.lotNo,bids:l?l.bids.length:0,rev:st.rev}}
+/* Sounds, the sold tag and scrolling, worked out by comparing the game before and after a move. Same on every device. */
+function afterChange(before){
+  const now=summary(S),ui=S.ui;if(!before||!now)return;
+  if(now.sold!==before.sold&&S.lastSold){ui.sold=S.lastSold;SFX.play("sold");clearTimeout(soldTimer);soldTimer=setTimeout(closeSold,1600)}
+  else if(now.rev!==before.rev&&S.lastAct){const t=S.lastAct.type;if(t==="nominate"||t==="raise")SFX.play("bid");else if(t==="pass")SFX.play("pass")}
+  if(now.screen!==before.screen||now.catIndex!==before.catIndex){ui.top=true;ui.revealed=false;ui.pick=null;ui.confirmNew=false;if(now.screen==="draft")SFX.play("start");else if(now.screen==="final")SFX.play("champ")}
+  else if(now.lotNo!==before.lotNo||now.bids!==before.bids||now.sold!==before.sold)ui.toAuction=true;
+  if(now.lotNo!==before.lotNo)ui.pick=null;
+  if(S.online&&now.screen==="draft"&&now.active===Net.seat&&before.active!==Net.seat){ui.toAuction=true;try{if(navigator.vibrate)navigator.vibrate(60)}catch(e){}}
+}
+function play(type,payload){
+  if(!S)return;
+  if(S.online)return netAct(type,payload);
+  const before=summary(S);
+  snap();
+  const e=CORE[type](S.screen==="draft"?activeSeat():-1,payload||{});
+  if(e){undoStack.pop();if(e!=="stale")err(e);return}
+  S.rev=(S.rev||0)+1;S.lastAct={type,seat:before?before.active:-1};
+  afterChange(before);
+  if(S.screen==="final"&&!S.closing)runClosing();
+  render();
+}
+function closeSold(){clearTimeout(soldTimer);if(!S||!S.ui||!S.ui.sold)return;S.ui.sold=null;S.ui.toAuction=true;render()}
 function undo(){
   if(!undoStack.length)return;
   clearTimeout(soldTimer);
@@ -807,15 +872,158 @@ function undo(){
   render();
 }
 
+/* ---------- online play: Firebase Realtime Database, one room per 4-character code ---------- */
+const FB_CONFIG=window.BBO_FIREBASE||null, ONLINE_KEY="bigbidoff.online", ROOM_CHARS="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const Net={ready:false,uid:null,db:null,code:null,room:null,ref:null,seat:-1,connected:true,joinName:"",claiming:false,busy:false,err:"",pref:null,pseat:-1};
+const netAvailable=()=>!!(window.BBO_FAKE_DB||(FB_CONFIG&&window.firebase));
+const codeFromHash=()=>{const m=(location.hash||"").match(/^#([A-Za-z2-9]{4})$/);return m?m[1].toUpperCase():null};
+function setHash(code){try{history.replaceState(null,"",location.pathname+location.search+(code?"#"+code:""))}catch(e){}}
+function storedRoom(){try{const r=JSON.parse(localStorage.getItem(ONLINE_KEY)||"null");return r&&r.code?r:null}catch(e){return null}}
+function storeRoom(code){try{if(code)localStorage.setItem(ONLINE_KEY,JSON.stringify({code,t:Date.now()}));else localStorage.removeItem(ONLINE_KEY)}catch(e){}}
+function normSeats(o,n){const out=[];for(let i=0;i<n;i++){const s=o&&o[i];out.push(s&&s.uid?s:null)}return out}
+function isHost(){return !!(Net.room&&Net.room.meta&&Net.room.meta.host===Net.uid)}
+function netInit(){
+  if(!netAvailable())return;
+  if(window.BBO_FAKE_DB){const f=window.BBO_FAKE_DB.connect(new URLSearchParams(location.search).get("u"));Net.db=f.db;Net.uid=f.uid;Net.ready=true;netReady();return}
+  try{
+    firebase.initializeApp(FB_CONFIG);
+    Net.db=firebase.database();
+    const auth=firebase.auth();
+    auth.onAuthStateChanged(u=>{if(u&&!Net.ready){Net.uid=u.uid;Net.ready=true;netReady()}});
+    const go=()=>auth.signInAnonymously().catch(e=>{Net.err="Couldn't connect to online play ("+((e&&e.code)||"error")+").";render()});
+    if(/[?&]fresh\b/.test(location.search))auth.setPersistence(firebase.auth.Auth.Persistence.NONE).then(go,go);else go();
+    Net.db.ref(".info/connected").on("value",s=>{
+      const was=Net.connected;Net.connected=!!s.val();
+      if(Net.connected&&Net.pref){try{Net.pref.onDisconnect().remove();Net.pref.set(true)}catch(e){}}
+      if(was!==Net.connected&&Net.code)render();
+    });
+  }catch(e){Net.err="Online play isn't available right now."}
+}
+function netReady(){
+  const code=codeFromHash();
+  if(code){setup.mode="online";netEnter(code)}else render();
+}
+function pauseLocal(){if(S&&!S.online){S.ui={};savedGame=S;S=null}}
+function netEnter(code){
+  if(Net.ref)Net.ref.off();
+  pauseLocal();
+  if(S&&S.online)S=null;
+  Object.assign(Net,{code,room:null,seat:-1,err:"",claiming:false,pref:null,pseat:-1});
+  storeRoom(code);setHash(code);
+  Net.ref=Net.db.ref("rooms/"+code);
+  Net.ref.on("value",onRoom,e=>{const c=Net.code;netLeave("Couldn't open room "+c+" ("+((e&&e.code)||"error")+").",true)});
+  render();window.scrollTo(0,0);
+}
+function onRoom(snap){
+  if(!Net.code)return;
+  const room=snap.val();
+  if(!room||!room.meta){const had=!!Net.room,c=Net.code;netLeave(had?"That room has closed.":"There's no room with the code "+c+". Check the code and try again.",true);return}
+  Net.room=room;
+  const m=room.meta,ss=normSeats(room.seats,m.n);
+  Net.seat=ss.findIndex(s=>s&&s.uid===Net.uid);
+  if(Net.seat<0&&Net.joinName&&!Net.claiming&&m.status==="lobby")netClaimSeat();
+  if(Net.seat>=0&&Net.pseat!==Net.seat)netPresence();
+  const g=room.game&&room.game.s;
+  if(m.status==="playing"&&g){
+    let R=null;try{R=JSON.parse(g)}catch(e){}
+    if(R&&(!S||!S.online||S.online.code!==Net.code||R.rev!==S.rev)){
+      const prev=(S&&S.online&&S.online.code===Net.code)?S:null,before=summary(prev);
+      R.ui=prev?prev.ui:{top:true};
+      S=R;
+      if(before)afterChange(before);
+    }
+  }else if(S&&S.online){S=null}
+  render();
+}
+function netPresence(){
+  try{if(Net.pref){Net.pref.onDisconnect().cancel();Net.pref.remove()}}catch(e){}
+  Net.pseat=Net.seat;Net.pref=Net.ref.child("presence/"+Net.seat);
+  try{Net.pref.onDisconnect().remove();Net.pref.set(true)}catch(e){}
+}
+function netLeave(msg,forget){
+  clearTimeout(soldTimer);
+  try{if(Net.pref){Net.pref.onDisconnect().cancel();Net.pref.remove()}}catch(e){}
+  if(Net.ref)Net.ref.off();
+  Object.assign(Net,{ref:null,pref:null,pseat:-1,code:null,room:null,seat:-1,joinName:"",claiming:false,busy:false,err:msg||""});
+  if(forget)storeRoom(null);
+  setHash(null);
+  if(S&&S.online)S=null;
+  render();window.scrollTo(0,0);
+}
+function netClaimSeat(){
+  if(!Net.ref||!Net.room)return;
+  Net.claiming=true;
+  const name=Net.joinName,uid=Net.uid,n=Net.room.meta.n;let full=false;
+  Net.ref.child("seats").transaction(cur=>{
+    full=false;
+    if(!cur)return;
+    const s={};for(let i=0;i<n;i++){const v=cur[i];if(v&&v.uid)s[i]=v}
+    for(let i=0;i<n;i++)if(s[i]&&s[i].uid===uid)return s;
+    for(let i=0;i<n;i++)if(!s[i]){s[i]={uid,name};return s}
+    full=true;return;
+  }).then(r=>{Net.claiming=false;if(!r.committed){Net.joinName="";Net.err=full?"Sorry, every seat in this room is taken.":"Couldn't take a seat. Try again.";render()}},()=>{Net.claiming=false;Net.joinName="";Net.err="Couldn't take a seat. Check your connection and try again.";render()});
+}
+async function netCreate(){
+  const ids=CATS.map(c=>c.id).filter(id=>setup.sel.has(id));if(!ids.length||!Net.ready||Net.busy)return;
+  const name=((setup.names[0]||"").trim()||DEFAULT_NAMES[0]).slice(0,18),n=setup.n,uid=Net.uid;
+  Net.busy=true;Net.err="";render();
+  for(let tries=0;tries<6;tries++){
+    const code=Array.from({length:4},()=>ROOM_CHARS[rnd(0,ROOM_CHARS.length-1)]).join("");
+    try{
+      const r=await Net.db.ref("rooms/"+code).transaction(cur=>cur?undefined:{meta:{v:1,created:Date.now(),host:uid,n,catIds:ids,shuffle:!!setup.shuffle,status:"lobby"},seats:{0:{uid,name}}});
+      if(r.committed){Net.busy=false;netEnter(code);return}
+    }catch(e){Net.busy=false;Net.err="Couldn't create a room ("+((e&&e.code)||"error")+"). Check your connection.";render();return}
+  }
+  Net.busy=false;Net.err="Couldn't create a room. Try again.";render();
+}
+function netJoinCode(){
+  const i=document.getElementById("joincode"),code=((i&&i.value)||"").trim().toUpperCase();
+  if(!/^[A-Z2-9]{4}$/.test(code)){Net.err="Room codes are 4 letters or numbers, like K7QF.";render();return}
+  netEnter(code);
+}
+function netStart(){
+  const room=Net.room;if(!room||!isHost())return;
+  const m=room.meta,ss=normSeats(room.seats,m.n);
+  if(ss.some(s=>!s))return;
+  const names=ss.map((s,i)=>((s.name||"").trim()||DEFAULT_NAMES[i]).slice(0,18));
+  const st=newState(m.n,names,m.shuffle?shuffle(m.catIds.slice()):m.catIds.slice(),Net.code);
+  delete st.ui;
+  const g={s:JSON.stringify(st),rev:st.rev,t:Date.now()};
+  Net.ref.transaction(r=>{if(!r||!r.meta||r.meta.status!=="lobby")return;r.meta.status="playing";r.game=g;return r}).catch(()=>{Net.err="Couldn't start the game. Check your connection.";render()});
+}
+function netAct(type,payload){
+  if(Net.busy||!Net.ref||!S||Net.seat<0)return;
+  const myRev=S.rev,seat=Net.seat;let why=null;
+  Net.busy=true;
+  Net.ref.child("game").transaction(g=>{
+    why=null;
+    if(!g||!g.s){why="stale";return}
+    let st;try{st=JSON.parse(g.s)}catch(e){why="stale";return}
+    if(st.rev!==myRev){why="stale";return}
+    const keep=S;S=st;S.ui={};
+    try{why=CORE[type](seat,payload||{})}catch(e){why="Something went wrong with that move."}
+    const out=S;S=keep;
+    if(why)return;
+    out.rev++;out.lastAct={type,seat};delete out.ui;
+    return {s:JSON.stringify(out),rev:out.rev,t:Date.now()};
+  }).then(r=>{Net.busy=false;if(!r.committed&&why&&why!=="stale")err(why)},()=>{Net.busy=false;err("Couldn't send that move. Check your connection.")});
+}
+function netPlayAgain(){if(!isHost())return;Net.ref.transaction(r=>{if(!r||!r.meta)return;r.meta.status="lobby";r.game=null;return r})}
+function netCopy(){
+  const v=shareLink(),done=()=>{const c=document.getElementById("copied");if(c)c.hidden=false},fallback=()=>{const i=document.getElementById("sharelink");if(i){i.focus();i.select()}};
+  try{navigator.clipboard.writeText(v).then(done,fallback)}catch(e){fallback()}
+}
+
 /* ---------- rendering ---------- */
 function render(){
   save();
   let html;
   const wasRevealed=!!(S&&S.ui&&S.ui.revealed);
-  if(!S)html=renderSetup();
-  else if(S.screen==="draft")html=renderDraft();
-  else if(S.screen==="catdone")html=renderCatDone();
-  else html=renderFinal();
+  if(S)html=S.screen==="draft"?renderDraft():S.screen==="catdone"?renderCatDone():renderFinal();
+  else if(Net.code)html=renderLobby();
+  else html=renderSetup();
+  if(S&&S.ui&&S.ui.sold)html+=renderSold();
+  if(Net.code&&!Net.connected)html=`<div class="netbar">Reconnecting to the room...</div>`+html;
   app.classList.toggle("revealed",wasRevealed);
   app.innerHTML=html;
   if(S&&S.ui){
@@ -828,16 +1036,45 @@ function render(){
   }
   const bi=document.getElementById("bidInput");
   if(bi&&!narrow())bi.focus({preventScroll:true});
-  if(S&&S.screen==="catdone"&&!wasRevealed){
+  if(S&&S.screen==="catdone"&&!wasRevealed&&!S.ui.sold){
     S.ui.revealed=true;
     const h=S.history[S.history.length-1];
     for(let i=0;i<SLOTS;i++){const g=h.breakdown.some(bd=>bd[i]&&bd[i].golden);setTimeout(()=>SFX.play(g?"gold":"tick"),i*180+80)}
     setTimeout(()=>SFX.play(h.winner<0?"draw":"win"),1150);
   }
 }
+function miniHero(){return `<header class="hero small"><h1 class="title"><span class="t1">Big</span><span class="t2">Bid</span><span class="t3">Off</span></h1><div class="herotools">${muteBtn("ghost")}</div></header>`}
+function shareLink(){return location.href.split("#")[0]+"#"+Net.code}
+function renderLobby(){
+  const room=Net.room;
+  if(!room)return `${miniHero()}<section class="panel lobby" style="--acc:var(--gold)"><span class="eyebrow">Room code</span><div class="roomcode">${esc(Net.code)}</div><p class="waiting"><span class="bell"></span>Opening the room...</p><div class="center"><button class="btn" data-action="netleave">Cancel</button></div></section>`;
+  const m=room.meta,ss=normSeats(room.seats,m.n),host=isHost(),me=Net.seat,filled=ss.filter(Boolean).length,pres=room.presence||{};
+  const free=ss.findIndex(s=>!s),hostName=(ss[0]&&ss[0].name)||"the host";
+  const cats=(m.catIds||[]).map(id=>catById(id)).filter(Boolean);
+  let action;
+  if(me<0&&m.status!=="lobby")action=`<p class="note">This game has already started, so there are no seats left to take.</p><div class="center"><button class="btn" data-action="netleave" data-forget="1">Back to the start</button></div>`;
+  else if(me<0&&free<0)action=`<p class="note">Every seat in this room is taken.</p><div class="center"><button class="btn" data-action="netleave" data-forget="1">Back to the start</button></div>`;
+  else if(me<0)action=`<div class="joinform"><label class="field ${PCOL[free]}"><span>Your name</span><input id="joinname" maxlength="18" autocomplete="off" placeholder="${DEFAULT_NAMES[free]}" value="${esc(setup.names[0]===DEFAULT_NAMES[0]?"":setup.names[0])}"></label><button class="btn big red" data-action="netsit" ${Net.joinName?"disabled":""}>${Net.joinName?"Taking a seat...":"Take a seat"}</button><button class="btn sm" data-action="netleave" data-forget="1">Cancel</button></div>`;
+  else if(host)action=`<div class="center"><button class="btn big red" data-action="netstart" ${filled<m.n?"disabled":""}>${filled<m.n?`Waiting for ${m.n-filled} more`:"Start the game"}</button></div><div class="center"><button class="btn sm" data-action="netclose">Close the room</button></div>`;
+  else action=`<p class="waiting"><span class="bell"></span>Waiting for ${esc(hostName)} to start the game.</p><div class="center"><button class="btn sm" data-action="netleave" data-free="1" data-forget="1">Leave the room</button></div>`;
+  return `
+  ${miniHero()}
+  <section class="panel lobby" style="--acc:var(--gold)">
+    <span class="eyebrow">Room code</span>
+    <div class="roomcode">${esc(Net.code)}</div>
+    <p>Send the other players this link, or tell them the code.</p>
+    <div class="sharerow"><input id="sharelink" class="sharelink" readonly value="${esc(shareLink())}" aria-label="Room link"><button class="btn sm gold" data-action="copylink">Copy link</button>${navigator.share?`<button class="btn sm frost" data-action="sharelink">Share</button>`:""}</div>
+    <p id="copied" class="note" hidden>Link copied. Paste it into WhatsApp or a text.</p>
+    <h2>Players <small>${filled} of ${m.n}</small></h2>
+    <ul class="seats">${ss.map((s,i)=>`<li class="${PCOL[i]} ${s?"":"empty"}"><span class="sdot ${pres[i]?"on":""}" title="${pres[i]?"Connected":"Not connected"}"></span><b>${s?esc(s.name):"Empty seat"}</b>${i===me?`<span class="you">You</span>`:""}${i===0&&s?`<span class="hosttag">Host</span>`:""}</li>`).join("")}</ul>
+    <p class="catsum"><b>${cats.length} ${cats.length===1?"category":"categories"}:</b> ${cats.map(c=>esc(c.name)).join(", ")}</p>
+    ${Net.err?`<p class="err">${esc(Net.err)}</p>`:""}
+    ${action}
+  </section>`;
+}
 
 function renderSetup(){
-  const n=setup.sel.size;
+  const n=setup.sel.size,online=netAvailable()&&setup.mode==="online",stored=netAvailable()?storedRoom():null;
   const xmas=CATS.filter(c=>c.group==="xmas"),wild=CATS.filter(c=>c.group==="wild");
   const SUBS=[["food","Food & Drink"],["screen","Telly, Film & Music"],["play","Sport & Games"],["life","Everyday Life"],["fun","Just for Fun"]];
   const catBtn=c=>`<button class="cat ${setup.sel.has(c.id)?"on":"off"}" style="--catacc:${accOf(c.id)}" data-action="togglecat" data-id="${c.id}" aria-pressed="${setup.sel.has(c.id)}"><span class="cn">${esc(c.name)}</span><span class="ct">${esc(c.tag)}</span><span class="cc">${c.items.length} in the pool</span></button>`;
@@ -849,6 +1086,8 @@ function renderSetup(){
   const where=savedGame?(savedGame.screen==="final"?"on the final board":savedGame.screen==="catdone"?`after category ${savedGame.catIndex+1} of ${savedGame.catIds.length}`:`in category ${Math.min(savedGame.catIndex+1,savedGame.catIds.length)} of ${savedGame.catIds.length}`):"";
   return `
   ${savedGame?`<div class="resume lead"><span class="sticker goldbg">Paused</span><span><b>${savedGame.names.map(esc).join("</b> v <b>")}</b>, ${where}.</span><span class="rbtns"><button class="btn frost" data-action="resume">Carry on</button></span></div>`:""}
+  ${stored?`<div class="resume lead"><span class="sticker">Online</span><span>You were in room <b>${esc(stored.code)}</b>.</span><span class="rbtns"><button class="btn frost" data-action="netrejoin" ${Net.ready?"":"disabled"}>Rejoin</button><button class="btn sm" data-action="netforget">Forget</button></span></div>`:""}
+  ${Net.err?`<p class="netmsg">${esc(Net.err)}</p>`:""}
   <header class="hero">
     <div class="stickers"><span class="sticker">2 to 4 players</span><span class="sticker redbg">Christmas Edition</span><span class="sticker greenbg">${CATS.length} categories</span></div>
     <h1 class="title"><span class="t1">Big</span><span class="t2">Bid</span><span class="t3">Off</span></h1>
@@ -858,10 +1097,12 @@ function renderSetup(){
   </header>
   <div class="setup">
     <section class="panel" style="--acc:var(--berry)">
+      ${netAvailable()?`<div class="modes"><button class="btn ${online?"":"on"}" data-action="mode" data-v="local" aria-pressed="${!online}">Same device</button><button class="btn ${online?"on":""}" data-action="mode" data-v="online" aria-pressed="${online}">Play online</button></div>`:""}
+      ${online?`<div class="joinbox"><h2>Join a game</h2><div class="joinrow"><input id="joincode" class="codein" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" aria-label="Room code"><button class="btn green" data-action="netjoin" ${Net.ready?"":"disabled"}>Join</button></div><p class="note">Got a link from someone? Just open it and you'll go straight to their room.</p></div><h2>Or host a game</h2>`:""}
       <h2>How many players?</h2>
       <div class="choices">${[2,3,4].map(k=>`<button class="btn ${setup.n===k?"on":""}" data-action="players" data-v="${k}" aria-pressed="${setup.n===k}">${k}<span class="wide"> players</span></button>`).join("")}</div>
-      <h2>Who's bidding?</h2>
-      <div class="names">${Array.from({length:setup.n},(_,i)=>`<label class="field ${PCOL[i]}"><span>Player ${i+1}</span><input id="p${i+1}name" data-name="${i}" maxlength="18" autocomplete="off" placeholder="${DEFAULT_NAMES[i]}" value="${esc(setup.names[i])}"></label>`).join("")}</div>
+      <h2>${online?"Your name":"Who's bidding?"}</h2>
+      <div class="names">${Array.from({length:online?1:setup.n},(_,i)=>`<label class="field ${PCOL[i]}"><span>${online?"You'll be the host":"Player "+(i+1)}</span><input id="p${i+1}name" data-name="${i}" maxlength="18" autocomplete="off" placeholder="${DEFAULT_NAMES[i]}" value="${esc(setup.names[i])}"></label>`).join("")}</div>
       <p class="potnote"><span class="coinbig">${POT}</span><span>quid each, every category. It resets at the start of the next one, so spend it.</span></p>
       <h2>Categories <small>${n} picked, roughly ${mins} minutes</small></h2>
       <p class="pickedlist"><b>Picked</b>${pickedNames.length?pickedNames.join(", "):"Nothing yet. Use Random or open a section below."}</p>
@@ -885,7 +1126,7 @@ function renderSetup(){
         <p class="gdesc">${wild.length} categories that aren't Christmas, but will still start a row at Christmas.</p>
         ${SUBS.map(([k,label])=>{const cs=wild.filter(c=>c.sub===k);return cs.length?secBtn(k,`<span class="subname">${esc(label)}</span>`,cs,"sub")+grid(k,cs):""}).join("")}
       </div>
-      <div class="center"><button class="btn big red" data-action="start" ${n?"":"disabled"}>Start the auction</button></div>
+      ${online?`<div class="center"><button class="btn big red" data-action="netcreate" ${n&&Net.ready&&!Net.busy?"":"disabled"}>${Net.busy?"Creating the room...":Net.ready?"Create a room":"Connecting..."}</button></div>`:`<div class="center"><button class="btn big red" data-action="start" ${n?"":"disabled"}>Start the auction</button></div>`}
     </section>
     <section class="panel rules" style="--acc:var(--p2)">
       <button type="button" class="sechead rulehead" data-action="togglesec" data-k="rules" aria-expanded="${isOpen("rules")}"><span class="rt">How it works</span><span class="chev" aria-hidden="true"></span></button>
@@ -924,14 +1165,17 @@ function runningScore(){
   return `<div class="running">${seats().map(p=>`<b class="${PCOL[p]}">${esc(nm(p))} ${fmtW(t.wins[p])}</b>`).join("")}</div>`;
 }
 function topbar(withUndo){
-  return `<div class="top"><div class="brand">Big Bid Off</div><div class="crumbs">${crumbs()}</div>${runningScore()}<div class="tools"><button class="btn sm ghost" data-action="back">Back</button>${muteBtn("ghost")}${withUndo?`<button class="btn sm ghost" data-action="undo" ${undoStack.length?"":"disabled"}>Undo</button>`:""}</div></div>`;
+  return `<div class="top"><div class="brand">Big Bid Off${S.online?`<span class="roomchip">Room ${esc(S.online.code)}</span>`:""}</div><div class="crumbs">${crumbs()}</div>${runningScore()}<div class="tools"><button class="btn sm ghost" data-action="back">${S.online?"Leave":"Back"}</button>${muteBtn("ghost")}${withUndo?`<button class="btn sm ghost" data-action="undo" ${undoStack.length?"":"disabled"}>Undo</button>`:""}</div></div>`;
 }
 
-function activeSeat(){const c=S.cat,l=c.lot;return l?(l.turn<0?l.holder:l.turn):c.nominator}
+function activeSeat(st){st=st||S;const c=st.cat,l=c.lot;return l?(l.turn<0?l.holder:l.turn):c.nominator}
+const mine=()=>!S.online||activeSeat()===Net.seat;
+const away=p=>!!(S.online&&Net.room&&!(Net.room.presence||{})[p]);
+const youTag=p=>(S.online&&p===Net.seat?`<span class="you">You</span>`:"")+(away(p)?`<span class="awaytag">Away</span>`:"");
 function renderDraft(){
   const c=S.cat,cat=catById(c.id),acc=accOf(c.id),l=c.lot,who=activeSeat();
   return `
-  ${topbar(true)}
+  ${topbar(!S.online)}
   <section class="catbanner" style="--acc:${acc}">
     <div class="eyebrow"><span class="pill">${cat.group==="xmas"?"Christmas":"Wildcard"}</span>Category ${S.catIndex+1} of ${S.catIds.length}</div>
     <h2 class="catname">${esc(cat.name)}</h2>
@@ -944,19 +1188,18 @@ function renderDraft(){
     <h3 class="stockhead">Stockings so far</h3>
     <div class="rail l">${seats().filter(p=>p%2===0).map(p=>renderPlayer(p,who===p)).join("")}</div>
     <div class="rail r">${seats().filter(p=>p%2===1).map(p=>renderPlayer(p,who===p)).join("")}</div>
-  </div>
-  ${S.ui.sold?renderSold():""}`;
+  </div>`;
 }
 function isOut(p){const l=S.cat.lot;return !!(l&&l.out.includes(p))}
 function renderChip(p,active){
   const c=S.cat,sq=c.squads[p];
-  return `<div class="pchip ${PCOL[p]} ${active?"active":""} ${isOut(p)||full(p)?"out":""}">${active?`<span class="go">Go</span>`:""}<span class="pn">${esc(nm(p))}</span><span class="pm money">${c.budgets[p]}<small>quid</small></span><span class="pp">${Array.from({length:SLOTS},(_,i)=>`<i class="${i<sq.length?"on":""}"></i>`).join("")}</span></div>`;
+  return `<div class="pchip ${PCOL[p]} ${active?"active":""} ${isOut(p)||full(p)?"out":""} ${S.online&&p===Net.seat?"me":""} ${away(p)?"away":""}">${active?`<span class="go">Go</span>`:""}<span class="pn">${esc(nm(p))}</span><span class="pm money">${c.budgets[p]}<small>quid</small></span><span class="pp">${Array.from({length:SLOTS},(_,i)=>`<i class="${i<sq.length?"on":""}"></i>`).join("")}</span></div>`;
 }
 function renderPlayer(p,active){
   const c=S.cat,sq=c.squads[p],isFull=full(p),out=isOut(p);
-  return `<aside class="panel player ${PCOL[p]} ${active?"active":""} ${out?"out":""}">
-    ${active?`<span class="sticker go">Your go</span>`:""}
-    <div class="ph">${esc(nm(p))}</div>
+  return `<aside class="panel player ${PCOL[p]} ${active?"active":""} ${out?"out":""} ${away(p)?"away":""}">
+    ${active?`<span class="sticker go">${S.online&&p!==Net.seat?"On the clock":"Your go"}</span>`:""}
+    <div class="ph">${esc(nm(p))}${youTag(p)}</div>
     <div class="pb">
       <div class="budget"><span class="money">${c.budgets[p]}</span><span class="unit">quid left</span></div>
       <div class="pips" aria-label="${sq.length} of ${SLOTS} slots filled">${Array.from({length:SLOTS},(_,i)=>`<span class="${i<sq.length?"on":""}"></span>`).join("")}</div>
@@ -969,6 +1212,14 @@ function quickBtns(mx){return `<div class="quick"><button data-action="quick" da
 function renderNominate(){
   const c=S.cat,n=c.nominator,mx=maxBid(n),pick=S.ui.pick;
   const others=seats().filter(p=>p!==n&&!full(p));
+  if(!mine())return `
+  <div class="ahead">
+    <span class="sticker">Nominate</span>
+    <h3><span class="who ${PCOL[n]}">${esc(nm(n))}</span> is choosing</h3>
+    <p>They'll pick something from the pool and open the bidding.</p>
+  </div>
+  <div class="pool ro">${c.pool.map(it=>`<span class="pitem">${esc(it)}</span>`).join("")}</div>
+  <div class="bidbox dock wait"><p class="waiting"><span class="bell"></span>Waiting for ${esc(nm(n))}...</p></div>`;
   return `
   <div class="ahead">
     <span class="sticker">Nominate</span>
@@ -988,16 +1239,22 @@ function renderNominate(){
 function renderBidding(){
   const c=S.cat,l=c.lot,t=l.turn,h=l.holder;
   const hist=l.bids.map((b,i)=>`${i?'<span class="arrow">&rarr;</span>':""}${b.out?`<span class="chip out">${esc(nm(b.p))} out</span>`:`<span class="chip ${PCOL[b.p]}">${esc(nm(b.p))} ${b.v}</span>`}`).join("");
+  const still=seats().filter(p=>p!==h&&!l.out.includes(p)&&!full(p)&&maxBid(p)>l.bid);
+  const stillLine=S.n>2&&t>=0?`<p class="stillin">Still in against ${esc(nm(h))}: ${still.map(p=>`<span class="who ${PCOL[p]}">${esc(nm(p))}</span>`).join(" ")}</p>`:"";
   let action;
   if(t<0){
     action=`<h4>No contest</h4><p class="note">Nobody else can top ${l.bid}, so it goes to ${esc(nm(h))}.</p>
     <div class="bidbox dock"><button id="primaryBtn" class="btn acc big" data-action="gavel">Sold to ${esc(nm(h))} for ${l.bid}</button></div>`;
+  }else if(!mine()){
+    action=`<div class="bidbox dock wait">
+      <h4 class="dockhead">Waiting for <span class="who ${PCOL[t]}">${esc(nm(t))}</span> to raise or pass</h4>
+      ${stillLine}
+    </div>`;
   }else{
     const mx=maxBid(t),start=Math.min(l.bid+1,mx);
-    const still=seats().filter(p=>p!==h&&!l.out.includes(p)&&!full(p)&&maxBid(p)>l.bid);
     action=`<div class="bidbox dock">
       <h4 class="dockhead"><span class="who ${PCOL[t]}">${esc(nm(t))}</span>, raise or pass?</h4>
-      ${S.n>2?`<p class="stillin">Still in against ${esc(nm(h))}: ${still.map(p=>`<span class="who ${PCOL[p]}">${esc(nm(p))}</span>`).join(" ")}</p>`:""}
+      ${stillLine}
       <label class="numlab" for="bidInput">Your bid</label>
       <input id="bidInput" class="num" type="number" inputmode="numeric" pattern="[0-9]*" min="${l.bid+1}" max="${mx}" value="${start}">
       ${quickBtns(mx)}
@@ -1077,7 +1334,7 @@ function renderFinal(){
   const cl=S.closing;
   const closing=cl?`<div class="closing"><div class="phead"><span class="sticker redbg flat">Santa's closing words</span>${cl.source==="house"?`<span class="eyebrow">from the Elf on the Shelf</span>`:""}</div>${cl.status==="done"?`<h3>${esc(cl.headline)}</h3><p>${esc(cl.statement)}</p>`:`<p class="thinking"><span class="bell"></span>Clearing the throat...</p>`}</div>`:"";
   return `
-  <header class="hero small"><h1 class="title"><span class="t1">Big</span><span class="t2">Bid</span><span class="t3">Off</span></h1><div class="herotools"><button class="btn sm ghost" data-action="back">Back</button>${muteBtn("ghost")}</div></header>
+  <header class="hero small"><h1 class="title"><span class="t1">Big</span><span class="t2">Bid</span><span class="t3">Off</span></h1><div class="herotools"><button class="btn sm ghost" data-action="back">${S.online?"Leave":"Back"}</button>${muteBtn("ghost")}</div></header>
   <section class="panel champ"><span class="sticker goldbg">The Nation has spoken</span><br>${champLine}${closing}</section>
   <section class="panel scoreboard">
     <div class="standings">${t.order.map((p,i)=>`<div class="side ${PCOL[p]}"><span class="rank">${ordinal(i)}</span><span class="nm">${esc(nm(p))}</span><span class="num2">${fmtW(t.wins[p])}</span><span class="pts">${t.tot[p]} pts</span></div>`).join("")}</div>
@@ -1098,7 +1355,7 @@ function renderFinal(){
       <div class="stat"><span class="eyebrow">The Scrooge award</span><div class="v">${topOf(left)}</div><div class="s">Quid left on the table: ${seats().map(p=>`${esc(nm(p))} ${left[p]}`).join(", ")}</div></div>
     </div>
   </section>
-  <div class="center"><button class="btn big ${S.ui.confirmNew?"red":""}" data-action="newgame">${S.ui.confirmNew?"Tap again to wipe this game":"New game"}</button></div>`;
+  ${S.online?(isHost()?`<div class="center"><button class="btn big red" data-action="netagain">Play again</button><button class="btn big" data-action="back">Leave</button></div><p class="note" style="text-align:center">Play again takes everyone back to the room with the same players and categories.</p>`:`<p class="waiting">The host can start another game with the same players.</p><div class="center"><button class="btn big" data-action="back">Leave</button></div>`):`<div class="center"><button class="btn big ${S.ui.confirmNew?"red":""}" data-action="newgame">${S.ui.confirmNew?"Tap again to wipe this game":"New game"}</button></div>`}`;
 }
 
 /* ---------- events ---------- */
@@ -1107,6 +1364,7 @@ app.addEventListener("click",e=>{
   SFX.warm();
   const a=b.dataset.action;
   if(a==="mute"){SFX.toggle();render()}
+  else if(a==="mode"){setup.mode=b.dataset.v==="online"?"online":"local";Net.err="";SFX.play("toggle");render()}
   else if(a==="togglesec"){const k=b.dataset.k;if(!narrow())return;setup.open.has(k)?setup.open.delete(k):setup.open.add(k);SFX.play("toggle");render()}
   else if(a==="players"){setup.n=+b.dataset.v;SFX.play("toggle");render()}
   else if(a==="togglecat"){const id=b.dataset.id;setup.sel.has(id)?setup.sel.delete(id):setup.sel.add(id);SFX.play("toggle");render()}
@@ -1115,8 +1373,8 @@ app.addEventListener("click",e=>{
   else if(a==="selxmas"){setup.sel=new Set(CATS.filter(c=>c.group==="xmas").map(c=>c.id));SFX.play("toggle");render()}
   else if(a==="selwild"){setup.sel=new Set(CATS.filter(c=>c.group==="wild").map(c=>c.id));SFX.play("toggle");render()}
   else if(a==="rand"){setup.sel=new Set(pickRandom(+b.dataset.n));SFX.play("toggle");render()}
-  else if(a==="start"){savedGame=null;newGame()}
-  else if(a==="resume"){S=savedGame;savedGame=null;S.ui={top:true};SFX.play("start");render();S.history.forEach(h=>{if(h.pundit&&(h.pundit.status==="pending"))runPundit(h)});if(S.screen==="final"&&(!S.closing||S.closing.status!=="done"))runClosing()}
+  else if(a==="start"){savedGame=null;Net.err="";newGame()}
+  else if(a==="resume"){Net.err="";S=savedGame;savedGame=null;S.ui={top:true};SFX.play("start");render();S.history.forEach(h=>{if(h.pundit&&(h.pundit.status==="pending"))runPundit(h)});if(S.screen==="final"&&(!S.closing||S.closing.status!=="done"))runClosing()}
   else if(a==="pick"){S.ui.pick=b.dataset.item;SFX.play("pick");const keep=app.querySelector(".pool");const st=keep?keep.scrollTop:0;render();const np=app.querySelector(".pool");if(np)np.scrollTop=st}
   else if(a==="quick"){
     const inp=document.getElementById("bidInput");if(!inp)return;
@@ -1126,32 +1384,55 @@ app.addEventListener("click",e=>{
     SFX.play("pick");
     if(!narrow())inp.focus({preventScroll:true});
   }
-  else if(a==="nominate")nominate();
-  else if(a==="raise")raise();
-  else if(a==="pass")pass();
-  else if(a==="gavel"){snap();sell()}
+  else if(a==="nominate")play("nominate",{item:S.ui.pick,v:bidValue()});
+  else if(a==="raise")play("raise",{v:bidValue()});
+  else if(a==="pass")play("pass");
+  else if(a==="gavel")play("gavel");
   else if(a==="dismiss")closeSold();
   else if(a==="back"){
+    if(S&&S.online){netLeave("");return}
     clearTimeout(soldTimer);
-    if(S){if(S.ui&&S.ui.sold){S.ui.sold=null;if(S.screen==="draft"&&allFull())finishCategory()}S.ui={};savedGame=S}
+    if(S){S.ui={};savedGame=S}
     S=null;SFX.play("toggle");render();window.scrollTo(0,0);
   }
   else if(a==="undo")undo();
-  else if(a==="next")nextCategory();
+  else if(a==="next")play("next");
   else if(a==="pundit-retry"){const h=S.history.find(x=>x.id===b.dataset.id);if(h){runPundit(h);render()}}
   else if(a==="pundit-house"){const h=S.history.find(x=>x.id===b.dataset.id);if(h){runPundit(h,true);render()}}
   else if(a==="newgame"){
     if(S.ui.confirmNew){S=null;undoStack=[];savedGame=null;save();setup.sel=new Set(pickRandom(8,"xmas"));SFX.play("pass");render();window.scrollTo(0,0)}
     else{S.ui.confirmNew=true;render()}
   }
+  else if(a==="netcreate")netCreate();
+  else if(a==="netjoin")netJoinCode();
+  else if(a==="netsit"){
+    if(!Net.room)return;
+    const i=document.getElementById("joinname"),name=((i&&i.value)||"").trim().slice(0,18),free=normSeats(Net.room.seats,Net.room.meta.n).findIndex(s=>!s);
+    if(name)setup.names[0]=name;
+    Net.joinName=name||DEFAULT_NAMES[Math.max(0,free)];Net.err="";
+    netClaimSeat();render();
+  }
+  else if(a==="netstart")netStart();
+  else if(a==="netleave"){if(b.dataset.free&&Net.ref&&Net.seat>0&&Net.room&&Net.room.meta.status==="lobby"){try{Net.ref.child("seats/"+Net.seat).remove()}catch(e){}}netLeave("",!!b.dataset.forget)}
+  else if(a==="netclose"){const ref=Net.ref;netLeave("",true);try{if(ref)ref.remove()}catch(e){}}
+  else if(a==="netrejoin"){const r=storedRoom();if(r&&Net.ready){setup.mode="online";netEnter(r.code)}}
+  else if(a==="netforget"){storeRoom(null);render()}
+  else if(a==="netagain")netPlayAgain();
+  else if(a==="copylink")netCopy();
+  else if(a==="sharelink"){try{navigator.share({title:"Big Bid Off",text:"Join my Big Bid Off game. Room "+Net.code,url:shareLink()}).catch(()=>{})}catch(err){}}
 });
 app.addEventListener("input",e=>{
   const t=e.target;
   if(t.dataset&&t.dataset.name!==undefined)setup.names[+t.dataset.name]=t.value;
   if(t.id==="shuf")setup.shuffle=t.checked;
+  if(t.id==="joincode"){const v=t.value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(v!==t.value)t.value=v}
 });
 app.addEventListener("keydown",e=>{
-  if(e.key==="Enter"&&e.target.id==="bidInput"){e.preventDefault();SFX.warm();const p=document.getElementById("primaryBtn");if(p&&!p.disabled)p.click()}
+  if(e.key!=="Enter")return;
+  const id=e.target.id,go=s=>{e.preventDefault();SFX.warm();const p=document.querySelector(s);if(p&&!p.disabled)p.click()};
+  if(id==="bidInput")go("#primaryBtn");
+  else if(id==="joincode")go('[data-action="netjoin"]');
+  else if(id==="joinname")go('[data-action="netsit"]');
 });
 
 /* ---------- boot ---------- */
@@ -1163,8 +1444,10 @@ function start(data){
   }
   else{const sv=load();if(validGame(sv))savedGame=sv}
   render();
+  netInit();
 }
-try{if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>S)}catch(e){}
+window.addEventListener("hashchange",()=>{const c=codeFromHash();if(c&&Net.ready&&c!==Net.code){setup.mode="online";netEnter(c)}});
+try{if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>(S&&S.online)?null:S)}catch(e){}
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data?hot.data:null);
 })();
